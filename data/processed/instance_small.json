@@ -10,7 +10,7 @@
    "price": 0.0,
    "quality": 0.663,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -36,7 +36,7 @@
    "price": 20.0,
    "quality": 0.916,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -114,7 +114,7 @@
    "price": 0.0,
    "quality": 0.652,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -127,7 +127,7 @@
    "price": 0.0,
    "quality": 0.704,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -140,7 +140,7 @@
    "price": 0.0,
    "quality": 0.641,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -166,7 +166,7 @@
    "price": 10.0,
    "quality": 0.511,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -205,7 +205,7 @@
    "price": 20.0,
    "quality": 0.544,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   },
   {
@@ -257,7 +257,7 @@
    "price": 0.0,
    "quality": 0.588,
    "open_min": -1080,
-   "close_min": 360,
+   "close_min": 240,
    "duration_min": 60
   }
  ],

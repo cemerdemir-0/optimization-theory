@@ -22,11 +22,12 @@ class Evaluation:
     objective: float = -math.inf
     utilities: np.ndarray | None = None  # (K,) net utility per member
     travel_slots: np.ndarray | None = None  # (K,) total travel per member
+    idle_slots: int = 0  # group waiting time between stops
     violations: list[str] = field(default_factory=list)
 
 
 def evaluate(D: Discretized, itinerary: list[Stop], alpha: float = 0.5, lam: float = 0.5,
-             max_stops: int | None = None) -> Evaluation:
+             max_stops: int | None = None, *, beta: float = 0.25) -> Evaluation:
     """Check all constraints and compute U_k and the objective (docs/model.md, sections 6-7)."""
     viol: list[str] = []
     if not itinerary:
@@ -47,6 +48,7 @@ def evaluate(D: Discretized, itinerary: list[Stop], alpha: float = 0.5, lam: flo
 
     K = D.p.shape[0]
     travel = np.zeros(K)
+    shared_travel = 0
     v0, t0 = itinerary[0]
     travel += D.h[t0, :, v0]  # home -> first (congestion of the arrival slot, as in the model)
     for s in range(len(itinerary) - 1):
@@ -56,6 +58,7 @@ def evaluate(D: Discretized, itinerary: list[Stop], alpha: float = 0.5, lam: flo
         if t_next < arrive:
             viol.append(f"stop {s + 2}: starts at slot {t_next} but group arrives at {arrive} (constraint 8)")
         travel += D.d[depart, u, v]  # shared leg
+        shared_travel += int(D.d[depart, u, v])
     vl, tl = itinerary[-1]
     travel += D.h[tl + D.dur[vl], :, vl]  # last -> home
 
@@ -64,14 +67,17 @@ def evaluate(D: Discretized, itinerary: list[Stop], alpha: float = 0.5, lam: flo
         if cost > D.budget[k] + 1e-9:
             viol.append(f"member {k}: cost {cost:.0f} > budget {D.budget[k]:.0f} (constraint 9)")
 
+    # idle = (end of last visit - start of first) - time spent at venues - shared travel
+    idle = (tl + int(D.dur[vl]) - t0) - int(sum(D.dur[v] for v in venues)) - shared_travel
+
     enjoyment = D.p[:, venues].sum(axis=1)
-    U = enjoyment - alpha * travel
+    U = enjoyment - alpha * travel - beta * idle
     obj = lam * U.mean() + (1 - lam) * U.min()
-    return Evaluation(not viol, float(obj), U, travel, viol)
+    return Evaluation(not viol, float(obj), U, travel, idle, viol)
 
 
-def brute_force(D: Discretized, max_stops: int, alpha: float = 0.5, lam: float = 0.5
-                ) -> tuple[list[Stop], Evaluation, int]:
+def brute_force(D: Discretized, max_stops: int, alpha: float = 0.5, lam: float = 0.5,
+                beta: float = 0.25) -> tuple[list[Stop], Evaluation, int]:
     """Exhaustive search over all feasible itineraries. Only for tiny instances (verifier).
 
     Returns (best itinerary, its evaluation, number of feasible itineraries enumerated).
@@ -85,7 +91,7 @@ def brute_force(D: Discretized, max_stops: int, alpha: float = 0.5, lam: float =
         nonlocal best, count
         if itin:
             count += 1
-            ev = evaluate(D, itin, alpha, lam)
+            ev = evaluate(D, itin, alpha, lam, beta=beta)
             if ev.objective > best[1].objective:
                 best = (list(itin), ev)
         if len(itin) == max_stops:

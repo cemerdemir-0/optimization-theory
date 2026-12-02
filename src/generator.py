@@ -30,8 +30,8 @@ CATEGORIES: dict[str, dict] = {
     "bar": dict(share=0.10, outdoor=False, price=(250, 700), duration=90, hours=(18, 26)),
     "cinema": dict(share=0.08, outdoor=False, price=(180, 300), duration=120, hours=(10, 24)),
     "bowling": dict(share=0.07, outdoor=False, price=(200, 400), duration=90, hours=(12, 24)),
-    "park": dict(share=0.15, outdoor=True, price=(0, 0), duration=60, hours=(0, 24)),
-    "beach": dict(share=0.10, outdoor=True, price=(0, 50), duration=60, hours=(0, 24)),
+    "park": dict(share=0.15, outdoor=True, price=(0, 0), duration=60, hours=(0, 22)),
+    "beach": dict(share=0.10, outdoor=True, price=(0, 50), duration=60, hours=(0, 22)),
 }
 
 # hourly weather for an 18:00-24:00 horizon

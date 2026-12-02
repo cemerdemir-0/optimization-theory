@@ -37,7 +37,7 @@ def _solver(name: str, time_limit: float | None, msg: bool):
 
 
 def build_model(D: Discretized, S: int, alpha: float = 0.5, lam: float = 0.5, relax: bool = False,
-                arc_neighbors: int | None = None, formulation: str = "flow"):
+                arc_neighbors: int | None = None, formulation: str = "flow", beta: float = 0.25):
     """Build the PuLP model. Returns (problem, x-variable dict).
 
     formulation:
@@ -48,6 +48,10 @@ def build_model(D: Discretized, S: int, alpha: float = 0.5, lam: float = 0.5, re
     arc_neighbors: if given, arcs u -> v are only created for the n nearest venues v of u
     (free-flow travel time). This is a heuristic restriction for large instances (docs/model.md, 8).
     """
+    if not 0 <= beta <= alpha:
+        # idle = span - visits - travel, so travel enters U with weight -(alpha - beta);
+        # beta <= alpha keeps that weight non-positive, which the z-linearization relies on
+        raise ValueError("require 0 <= beta <= alpha")
     if formulation not in ("bigM", "flow"):
         raise ValueError(f"unknown formulation {formulation!r}")
     K, V = D.p.shape
@@ -96,12 +100,16 @@ def build_model(D: Discretized, S: int, alpha: float = 0.5, lam: float = 0.5, re
 
     # ---- utility definitions and fairness epigraph
     shared = pulp.lpSum(int(D.d[t + D.dur[u], u, v]) * zv for (s, u, t, v), zv in z.items())
+    # idle time of the group: end of the last visit - start of the first - visits - shared travel
+    end_last = pulp.lpSum((t + int(D.dur[v])) * lv for (s, v, t), lv in l.items())
+    visits = pulp.lpSum(int(D.dur[v]) * y[s, v] for s in range(S) for v in range(V))
+    idle = end_last - tau[0] - visits - shared
     for k in range(K):
         enjoy = pulp.lpSum(float(D.p[k, v]) * y[s, v] for s in range(S) for v in range(V))
         home_first = pulp.lpSum(int(D.h[t, k, v]) * x[0, v, t] for v in range(V)
                                 for t in D.admissible_at_stop(0, v))
         last_home = pulp.lpSum(int(D.h[t + D.dur[v], k, v]) * lv for (s, v, t), lv in l.items())
-        prob += U[k] == enjoy - alpha * (home_first + last_home + shared), f"utility_{k}"
+        prob += U[k] == enjoy - alpha * (home_first + last_home + shared) - beta * idle, f"utility_{k}"
         prob += eta <= U[k], f"fairness_{k}"
 
     # ---- itinerary structure (1)-(5)
@@ -175,8 +183,9 @@ def build_model(D: Discretized, S: int, alpha: float = 0.5, lam: float = 0.5, re
 
 def solve_milp(D: Discretized, S: int = 3, alpha: float = 0.5, lam: float = 0.5, relax: bool = False,
                solver: str = "cbc", time_limit: float | None = None, msg: bool = False,
-               arc_neighbors: int | None = None, formulation: str = "flow") -> MilpResult:
-    prob, x = build_model(D, S, alpha, lam, relax, arc_neighbors, formulation)
+               arc_neighbors: int | None = None, formulation: str = "flow",
+               beta: float = 0.25) -> MilpResult:
+    prob, x = build_model(D, S, alpha, lam, relax, arc_neighbors, formulation, beta)
     n_bin = sum(1 for var in prob.variables() if var.cat == pulp.LpInteger)
     n_cont = len(prob.variables()) - n_bin
 
