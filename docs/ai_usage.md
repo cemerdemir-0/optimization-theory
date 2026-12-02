@@ -7,3 +7,4 @@ from this file.
 | Date | Who | Tool | What it was used for | What we did ourselves |
 |---|---|---|---|---|
 | 2026-12-02 | Cem | Claude (Claude Code) | Brainstorming the project topic; drafting the repository structure, README, CLAUDE.md, PHASES.md, CONTRIBUTING.md | Chose the topic and scope, reviewed and edited the documents |
+| 2026-12-02 | Cem | Claude (Claude Code) | Drafting the MILP formulation in docs/model.md (variables, constraints, linearization, complexity notes) | Defined the problem context (preferences, weather, distance), will verify every constraint by hand and on small instances |
