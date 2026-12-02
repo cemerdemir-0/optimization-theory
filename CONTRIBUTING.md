@@ -1,0 +1,99 @@
+# Git ile Nasıl Çalışıyoruz
+
+## Temel kurallar
+
+1. **`main`'e doğrudan commit yok.** `main` her zaman çalışan haldedir.
+2. **Her iş kendi branch'inde.** Branch'i `main`'den aç, bitince Pull Request (PR) ile `main`'e birleştir.
+3. **PR'ı diğer kişi gözden geçirir** (kısa bir bakış yeter), sonra merge edilir. Acil durumda kendin merge edebilirsin ama PR'a not düş.
+4. **İşin bitince branch'i sil** (GitHub merge sonrası "Delete branch" butonu).
+
+## Branch isimleri
+
+| Önek | Ne için | Örnek |
+|---|---|---|
+| `feature/` | Yeni kod / özellik | `feature/milp-model`, `feature/simulated-annealing` |
+| `exp/` | Deney script'leri ve sonuçları | `exp/scalability`, `exp/pareto-fairness` |
+| `paper/` | Paper bölümleri | `paper/formulation`, `paper/results` |
+| `fix/` | Hata düzeltme | `fix/time-window-bug` |
+| `docs/` | Doküman (model.md, README…) | `docs/model-formulation` |
+
+Hangi görevin hangi branch'te yapılacağı `PHASES.md`'de yazıyor.
+
+## Ne zaman commit atılır?
+
+**Atılır:**
+- Bir özellik, fonksiyon veya dosya çalışır hale geldiğinde
+- Anlamlı bir ara adım tamamlandığında (ör. "kısıtlar eklendi, henüz amaç yok ama model kuruluyor")
+- Bir deney sonuç ve figür ürettiğinde
+- Paper'da bir bölüm bittiğinde
+- Günün sonunda, iş yarım bile olsa (o durumda mesajda belirt: `wip:`)
+
+**Atılmaz:**
+- Her küçük satır değişikliğinde (tek seferde 10 mini commit yerine 1 anlamlı commit)
+- Tüm projeyi biriktirip tek dev commit hâlinde
+
+Kabaca: **bir commit = birinin tek cümleyle anlatabileceği bir değişiklik.**
+
+## Commit mesajı formatı (Conventional Commits, İngilizce)
+
+```
+<tip>: <kısa açıklama, emir kipinde, ≤ 50 karakter>
+
+<gerekirse: neden yapıldı, 1-3 satır>
+```
+
+| Tip | Ne zaman |
+|---|---|
+| `feat` | Yeni özellik / model / algoritma |
+| `fix` | Hata düzeltme |
+| `exp` | Deney script'i veya sonucu |
+| `docs` | Doküman, model.md, README |
+| `paper` | Paper LaTeX değişiklikleri |
+| `refactor` | Davranışı değiştirmeyen kod düzenlemesi |
+| `test` | Test ekleme |
+| `chore` | requirements, .gitignore, klasör düzeni |
+
+Örnekler:
+```
+feat: add time-indexed MILP model with weather constraints
+fix: forbid outdoor venues in stormy slots
+exp: add scalability experiment (venues 10-200)
+docs: write full MILP formulation in model.md
+paper: draft problem formulation section
+```
+
+## Günlük akış
+
+```bash
+# 1. main'i güncelle
+git checkout main
+git pull
+
+# 2. yeni branch aç
+git checkout -b feature/milp-model
+
+# 3. çalış, anlamlı noktalarda commit at
+git add src/model_milp.py
+git commit -m "feat: add MILP decision variables and constraints"
+
+# 4. GitHub'a gönder
+git push -u origin feature/milp-model
+
+# 5. GitHub'da Pull Request aç → arkadaşın baksın → merge
+```
+
+Uzun süren bir branch'te `main` ilerlediyse:
+```bash
+git checkout feature/milp-model
+git pull origin main      # main'deki değişiklikleri kendi branch'ine al
+```
+
+## Çakışmayı (conflict) önlemek için
+
+- İkimiz aynı anda aynı dosyayı düzenlemeyelim. `PHASES.md`'de kimin hangi dosyada çalıştığı yazıyor.
+- `requirements.txt` veya `PHASES.md` gibi ortak dosyaları değiştirince hemen PR açıp merge edin.
+- Büyük veri dosyalarını commit'lemeyin (`data/raw/` git'e girmez, bkz. `.gitignore`). Veri bir script'ten üretilebilmeli.
+
+## AI kullanımı
+
+AI aracı (Claude, ChatGPT, Copilot…) kod, metin veya fikir için kullanıldıysa **aynı commit'te** `docs/ai_usage.md`'ye bir satır ekleyin. Ders politikası gereği beyan edilmeyen kullanım intihal sayılıyor.

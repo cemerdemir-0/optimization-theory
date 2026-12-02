@@ -1,0 +1,9 @@
+# AI Usage Log
+
+Course policy (CSE 413 syllabus): if AI tools are used in the project, how they were used must be declared in the
+report. Undeclared use is treated as plagiarism. Log **every** use here; the paper's "AI Usage Statement" is written
+from this file.
+
+| Date | Who | Tool | What it was used for | What we did ourselves |
+|---|---|---|---|---|
+| 2026-12-02 | Cem | Claude (Claude Code) | Brainstorming the project topic; drafting the repository structure, README, CLAUDE.md, PHASES.md, CONTRIBUTING.md | Chose the topic and scope, reviewed and edited the documents |

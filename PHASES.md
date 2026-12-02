@@ -1,0 +1,151 @@
+# Proje Fazları ve Takvim
+
+**Başlangıç:** 2 Aralık 2026 · **Teslim:** 13 Aralık 2026 · **Sunum:** 15. hafta (15 dk + canlı demo)
+
+Her faz için: ne yapılacak, hangi branch'te, bitince elimizde ne olacak ("bitti" kriteri).
+Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
+
+> **Altın kural:** 7 Aralık akşamı **kod donar** (code freeze). Sonrasında sadece bug fix ve paper.
+> Paper için en az 3 tam gün kalmalı.
+
+**Kişiler:** **A** = Cem · **B** = takım arkadaşı. Atamalar öneridir, ihtiyaca göre değiştirin.
+
+---
+
+## Faz 0 — Kurulum · 2 Aralık
+
+| Görev | Kim | Branch |
+|---|---|---|
+| [x] Repo iskeleti, README, CLAUDE.md, PHASES.md, CONTRIBUTING.md | A | `main` (ilk commit) |
+| [ ] Herkes repoyu klonlar, `venv` kurar, `pip install -r requirements.txt` çalışır | A + B | — |
+| [ ] Hocaya konu onayı mesajı (MS Teams) | A | — |
+| [ ] Overleaf'te IEEE conference şablonu açılır, ikimiz de erişebiliriz | B | — |
+
+**Bitti kriteri:** İkimizin bilgisayarında da `python -c "import pulp, networkx, osmnx"` hatasız çalışıyor.
+
+---
+
+## Faz 1 — Modelleme ve Veri · 2–3 Aralık
+
+| Görev | Kim | Branch |
+|---|---|---|
+| [ ] Matematiksel formülasyon: kümeler, parametreler, karar değişkenleri, amaç, kısıtlar, problem sınıfı → `docs/model.md` | A | `docs/model-formulation` |
+| [ ] OSM'den Antalya mekanları (restoran, kafe, park, sinema, bowling…): kategori, iç/dış mekan, tahmini fiyat, açılış saatleri → `data/processed/venues.csv` | B | `feature/osm-data` |
+| [ ] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
+| [ ] Sentetik grup üretici: üye evleri, kategori tercihleri, bütçeler; grup tipleri: *uyumlu*, *çatışmalı*, *büyük* (`src/instances.py`) | A | `feature/instance-generator` |
+| [ ] Hava senaryoları: saatlik *açık / yağmurlu / fırtına* profilleri | A | `feature/instance-generator` |
+| [ ] Related work için 6–8 makale (orienteering, TOPTW, group recommender, context-aware POI recommendation) → `docs/related_work.md` | B | `docs/related-work` |
+
+**Bitti kriteri:** `docs/model.md` ikimiz tarafından okundu ve onaylandı. Küçük bir örnek (5 kişi, 20 mekan) diske yazılabiliyor.
+
+---
+
+## Faz 2 — Exact Çözüm (MILP) · 4 Aralık
+
+| Görev | Kim | Branch |
+|---|---|---|
+| [ ] PuLP/CBC MILP modeli (`src/model_milp.py`) | A | `feature/milp-model` |
+| [ ] Amaç varyantları: ortalama fayda, max-min (adalet), ağırlıklı karışım (λ) | A | `feature/milp-model` |
+| [ ] LP gevşetmesi: üst sınır + kısıtların dual değerleri (shadow price) | A | `feature/milp-model` |
+| [ ] Çözüm doğrulayıcı: verilen planın tüm kısıtları sağlayıp sağlamadığını kontrol eder (`src/validate.py`) | B | `feature/validator` |
+| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib) | B | `feature/plotting` |
+
+**Bitti kriteri:** Küçük örnekte MILP optimum buluyor, doğrulayıcı "feasible" diyor. Yağmurlu senaryoda açık hava mekanı seçilmiyor.
+
+---
+
+## Faz 3 — Heuristic'ler · 5 Aralık
+
+| Görev | Kim | Branch |
+|---|---|---|
+| [ ] Greedy baseline: her adımda en yüksek "fayda / ek süre" oranı | B | `feature/greedy` |
+| [ ] Simulated Annealing: komşuluk hamleleri (ekle, çıkar, değiştir, yer değiştir), soğutma takvimi, ceza fonksiyonu | A | `feature/simulated-annealing` |
+| [ ] (Opsiyonel) Genetik Algoritma | — | `feature/genetic-algorithm` |
+| [ ] Birim testler: heuristic çıktıları doğrulayıcıdan geçiyor (`tests/`) | B | `feature/tests` |
+
+**Bitti kriteri:** Aynı örnekte MILP, Greedy ve SA çalışıyor. SA sonucu MILP'e yakın (gap raporlanıyor).
+
+---
+
+## Faz 4 — Deneyler · 6 Aralık
+
+Her deney `experiments/` altında ayrı bir script. Çıktılar `results/*.csv` ve `figures/*.pdf`. Branch: `exp/<isim>`.
+
+| # | Deney | Paper'daki soru | Kim |
+|---|---|---|---|
+| [ ] E1 | **Ölçeklenme:** mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Exact yöntem nerede tıkanıyor? | A |
+| [ ] E2 | **Optimality gap:** SA ve Greedy'nin MILP'e (ve LP sınırına) uzaklığı, 10 seed | Heuristic ne kadar iyi? | A |
+| [ ] E3 | **Adalet Pareto eğrisi:** λ taranır, ortalama fayda vs en mutsuz üyenin faydası | Adaletin bedeli ne? | B |
+| [ ] E4 | **Hava etkisi:** açık / yağmurlu / fırtına senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
+| [ ] E5 | **Sensitivity:** zaman ve bütçe kısıtlarının shadow price'ı (LP) vs gerçek MILP değişimi | Kısıt gevşerse ne kazanılır? Dual integer problemde ne kadar güvenilir? | A |
+| [ ] E6 | **Grup tipleri:** uyumlu / çatışmalı / büyük grup | Sonuçlar tercih varsayımına ne kadar duyarlı? (robustness) | B |
+
+**Bitti kriteri:** Tüm figürler ve tablolar tek komutla yeniden üretilebiliyor.
+
+---
+
+## Faz 5 — Tampon + Code Freeze · 7 Aralık
+
+| Görev | Kim | Branch |
+|---|---|---|
+| [ ] Eksik deneyler, bug fix | A + B | `fix/...` |
+| [ ] Canlı demo notebook'u: parametre değiştir (hava, λ, bütçe) → çöz → haritada göster (`notebooks/demo.ipynb`) | A | `feature/demo-notebook` |
+| [ ] README'de "Reproducing the results" komutları güncellenir | B | `docs/readme-update` |
+| [ ] **Code freeze** → `main` üzerinde `v1.0-code` tag'i | A | — |
+
+---
+
+## Faz 6 — Paper · 8–10 Aralık
+
+IEEE conference şablonu, maksimum 10 sayfa. LaTeX kaynağı `paper/` klasöründe (Overleaf ile senkron). Branch: `paper/<bölüm>`.
+
+Yazım sırası (kolaydan zora, sonuçlar hazırken):
+
+| Gün | Bölüm | Kim |
+|---|---|---|
+| 8 Ara | [ ] III. Problem Formulation (`docs/model.md`'den) · [ ] V. Experimental Setup | A · B |
+| 9 Ara | [ ] IV. Method · [ ] VI. Results and Discussion | A · A+B |
+| 10 Ara | [ ] II. Related Work · [ ] I. Introduction · [ ] VII. Conclusion and Limitations · [ ] Abstract + Index Terms | B · A · B · A |
+
+Kontrol listesi:
+- [ ] Problem sınıfı açıkça yazıldı (MILP, NP-hard, TOPTW varyantı)
+- [ ] Yöntem seçimi gerekçelendirildi ("neden bu yöntem bu yapıya uyuyor?")
+- [ ] Baseline'lar var (greedy, LP sınırı)
+- [ ] Eleştirel değerlendirme: sınırlılıklar, LP dualinin integer problemde yaklaşık olması, sentetik tercih verisi
+- [ ] Her figür ve tablo bir script'e bağlı
+- [ ] **AI Usage Statement** (`docs/ai_usage.md`'den)
+
+---
+
+## Faz 7 — Graphical Abstract + Teslim Hazırlığı · 11 Aralık
+
+| Görev | Kim |
+|---|---|
+| [ ] Graphical abstract: tek görsel, problem → model → yöntem → ana sonuç (`figures/graphical_abstract.pdf`/`.png`) | B |
+| [ ] Repo temizliği: gereksiz dosyalar, README son hali, `requirements.txt` sabit sürümler | A |
+| [ ] Temiz bir ortamda baştan kurulum + tüm deneyleri çalıştırma testi | B |
+
+---
+
+## Faz 8 — Son Okuma + Teslim · 12–13 Aralık
+
+- [ ] Paper'ı ikimiz baştan sona okuruz (dil, sayfa sınırı, referans formatı, figür okunurluğu)
+- [ ] PDF + repo linki + graphical abstract teslim edildi
+- [ ] `main` üzerinde `v1.0-submission` tag'i
+
+---
+
+## Sonra: Sunum (15. hafta)
+
+- [ ] 15 dakikalık slaytlar (paper figürlerinden)
+- [ ] Canlı demo provası: hava "yağmurlu" yapılınca planın değişmesi
+- [ ] Olası sorulara hazırlık: *Neden MILP? Neden SA? Gap neden bu kadar? Dual değerler integer problemde ne anlama geliyor? Bu neden bir bilgisayar mühendisliği problemi?*
+
+---
+
+## Kesilecekler listesi (zaman yetmezse, sırayla)
+
+1. Genetik Algoritma
+2. Gerçek yol ağı → kuş uçuşu × katsayı
+3. E6 (grup tipleri) → E2 içine küçük bir alt deney olarak
+4. Stokastik hava modeli (zaten opsiyonel)
