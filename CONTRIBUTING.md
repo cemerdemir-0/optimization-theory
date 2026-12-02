@@ -2,10 +2,19 @@
 
 ## Temel kurallar
 
-1. **`main`'e doğrudan commit yok.** `main` her zaman çalışan haldedir.
-2. **Her iş kendi branch'inde.** Branch'i `main`'den aç, bitince Pull Request (PR) ile `main`'e birleştir.
-3. **PR'ı diğer kişi gözden geçirir** (kısa bir bakış yeter), sonra merge edilir. Acil durumda kendin merge edebilirsin ama PR'a not düş.
-4. **İşin bitince branch'i sil** (GitHub merge sonrası "Delete branch" butonu).
+1. **Pratik olalım:** küçük işler doğrudan `main`'e commit'lenir. **Büyük işler** kendi branch'inde yapılır ve PR ile merge edilir.
+2. `main` her zaman çalışan halde kalır: push etmeden önce kodun çalıştığından emin ol.
+3. Büyük işin PR'ını mümkünse diğer kişi gözden geçirir (kısa bir bakış yeter). Acil durumda kendin merge edebilirsin.
+4. Merge sonrası branch'i sil (GitHub'daki "Delete branch" butonu).
+
+| Doğrudan `main` (küçük) | Branch + PR (büyük) |
+|---|---|
+| Doküman düzeltmesi, `PHASES.md` işaretleme | Yeni model / algoritma (MILP, SA, …) |
+| `requirements.txt`, `.gitignore` | Veri hattı (OSM, yol ağı) |
+| Tek satırlık bug fix, küçük parametre değişikliği | Yeni deney script'i + sonuçları |
+| | Paper bölümleri, birden fazla dosyayı etkileyen değişiklikler |
+
+İkimiz aynı anda çalışıyorsak ve aynı dosyaya dokunma ihtimali varsa küçük iş için de branch açın.
 
 ## Branch isimleri
 

@@ -76,9 +76,10 @@ docs/              model.md (formulation), ai_usage.md (AI declaration log)
 
 ## Git workflow
 
-See `CONTRIBUTING.md`. Summary: never commit straight to `main`; one branch per feature
-(`feature/...`, `exp/...`, `paper/...`, `fix/...`, `docs/...`); Conventional Commits; commit when a feature, a file
-or a meaningful step is done — not one giant commit, not a commit per line.
+See `CONTRIBUTING.md`. Summary: be practical — small changes (docs, fixes, config) go straight to `main`;
+big work (new model/algorithm, data pipeline, experiments, paper sections) gets its own branch
+(`feature/...`, `exp/...`, `paper/...`, `fix/...`, `docs/...`) and a PR. Conventional Commits; commit when a
+feature, a file or a meaningful step is done — not one giant commit, not a commit per line.
 
 ## AI usage declaration (mandatory)
 

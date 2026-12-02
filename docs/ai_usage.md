@@ -8,3 +8,4 @@ from this file.
 |---|---|---|---|---|
 | 2026-12-02 | Cem | Claude (Claude Code) | Brainstorming the project topic; drafting the repository structure, README, CLAUDE.md, PHASES.md, CONTRIBUTING.md | Chose the topic and scope, reviewed and edited the documents |
 | 2026-12-02 | Cem | Claude (Claude Code) | Drafting the MILP formulation in docs/model.md (variables, constraints, linearization, complexity notes) | Defined the problem context (preferences, weather, distance), will verify every constraint by hand and on small instances |
+| 2026-12-02 | Cem | Claude (Claude Code) | Extending the model with time-dependent traffic, the S=1 enumeration baseline and new experiments (E1, E4, E7) | Raised the traffic and "everyone must arrive" requirements, questioned whether a single-venue version is too simple |
