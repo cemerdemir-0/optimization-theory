@@ -1,7 +1,8 @@
 numpy>=1.26
 pandas>=2.1
 scipy>=1.11
-pulp>=2.8
+pulp==2.9.0          # 3.x+ no longer bundles CBC and 4.x changed the API
+highspy>=1.7          # HiGHS: backup MILP/LP solver
 networkx>=3.2
 osmnx>=1.9
 matplotlib>=3.8
