@@ -29,11 +29,11 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 | Görev | Kim | Branch |
 |---|---|---|
-| [ ] Matematiksel formülasyon: kümeler, parametreler, karar değişkenleri, amaç, kısıtlar, problem sınıfı → `docs/model.md` | A | `docs/model-formulation` |
+| [x] Matematiksel formülasyon: kümeler, parametreler, karar değişkenleri, amaç, kısıtlar, problem sınıfı → `docs/model.md` | A | `docs/model-formulation` |
 | [ ] OSM'den Antalya mekanları (restoran, kafe, park, sinema, bowling…): kategori, iç/dış mekan, tahmini fiyat, açılış saatleri → `data/processed/venues.csv` | B | `feature/osm-data` |
 | [ ] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
 | [ ] Sentetik grup üretici: üye evleri, kategori tercihleri, bütçeler; grup tipleri: *uyumlu*, *çatışmalı*, *büyük* (`src/instances.py`) | A | `feature/instance-generator` |
-| [ ] Hava senaryoları: saatlik *açık / yağmurlu / fırtına* profilleri | A | `feature/instance-generator` |
+| [ ] Hava senaryoları (saatlik *açık / yağmurlu / fırtına*) + trafik profili (saat bazlı yoğunluk katsayısı φ_t) | A | `feature/instance-generator` |
 | [ ] Related work için 6–8 makale (orienteering, TOPTW, group recommender, context-aware POI recommendation) → `docs/related_work.md` | B | `docs/related-work` |
 
 **Bitti kriteri:** `docs/model.md` ikimiz tarafından okundu ve onaylandı. Küçük bir örnek (5 kişi, 20 mekan) diske yazılabiliyor.
@@ -73,12 +73,13 @@ Her deney `experiments/` altında ayrı bir script. Çıktılar `results/*.csv` 
 
 | # | Deney | Paper'daki soru | Kim |
 |---|---|---|---|
-| [ ] E1 | **Ölçeklenme:** mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Exact yöntem nerede tıkanıyor? | A |
+| [ ] E1 | **Ölçeklenme:** durak sayısı S=1→4 (S=1 = basit sayım baseline), mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Neden optimizasyon gerekli? Exact yöntem nerede tıkanıyor? | A |
 | [ ] E2 | **Optimality gap:** SA ve Greedy'nin MILP'e (ve LP sınırına) uzaklığı, 10 seed | Heuristic ne kadar iyi? | A |
 | [ ] E3 | **Adalet Pareto eğrisi:** λ taranır, ortalama fayda vs en mutsuz üyenin faydası | Adaletin bedeli ne? | B |
-| [ ] E4 | **Hava etkisi:** açık / yağmurlu / fırtına senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
+| [ ] E4 | **Bağlam etkisi:** hava (açık / yağmurlu / fırtına) ve trafik (sabit vs yoğun saat) senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
 | [ ] E5 | **Sensitivity:** zaman ve bütçe kısıtlarının shadow price'ı (LP) vs gerçek MILP değişimi | Kısıt gevşerse ne kazanılır? Dual integer problemde ne kadar güvenilir? | A |
 | [ ] E6 | **Grup tipleri:** uyumlu / çatışmalı / büyük grup | Sonuçlar tercih varsayımına ne kadar duyarlı? (robustness) | B |
+| [ ] E7 | **Zaman çözünürlüğü:** Δ = 5 / 10 / 15 / 30 dk; model boyutu, süre, çözüm kalitesi | Hassasiyet ile hesaplama maliyeti arasındaki denge | A |
 
 **Bitti kriteri:** Tüm figürler ve tablolar tek komutla yeniden üretilebiliyor.
 
