@@ -166,6 +166,36 @@ Since every member pays the same price, (9) is equivalent to a single constraint
 member's budget binds. We keep the per-member form because its dual values show **whose** budget restricts the
 group (sensitivity analysis, E5).
 
+### 7.1 Flow formulation (default in code): same integer solutions, tighter LP
+
+Constraints (6)–(8) are correct but give a weak LP relaxation: in a fractional solution
+$x_{sut} + y_{s+1,v} - 1 \le 0$, so $z$ can be 0 and the big-M in (8) switches the time constraint off.
+The **flow formulation** replaces (6), (7a) and (8) by
+
+$$
+\begin{aligned}
+&\textstyle\sum_{v} z_{sutv} \le x_{sut} && \forall s<S,\, u,\, t && \text{(6'a) at most one outgoing arc}\\
+&\textstyle\sum_{u,t} z_{sutv} = y_{s+1,v} && \forall s<S,\, v && \text{(6'b) every used stop has one incoming arc}\\
+&x_{s+1,v,t'} \le \textstyle\sum_{(u,t):\, \text{arr}(u,t,v) \le t'} z_{sutv} && \forall s<S,\, v,\, t' \in A_{s+1,v} && \text{(8') arrive before starting}\\
+&\ell_{svt} \ge x_{svt} - \textstyle\sum_{v'} z_{svtv'} && \forall s<S,\, v,\, t && \text{(7'a) last if no outgoing arc}
+\end{aligned}
+$$
+
+with $\text{arr}(u,t,v) = t + \delta_u + d_{uv}(t+\delta_u)$. Arcs with $\text{arr}(u,t,v) > \max A_{s+1,v}$ are never
+created (preprocessing). No big-M is needed. For integer $x$ both formulations have the same feasible itineraries;
+this is checked against brute force in `tests/test_milp.py`.
+
+**Measured effect** (synthetic, $|K|=4$, $S=3$, conflicting group, CBC, one seed; full study in E1):
+
+| $|V|$ | big-M time | flow time | big-M LP gap | flow LP gap |
+|---|---|---|---|---|
+| 10 | 3.9 s | 0.3 s | 34.8 % | 6.3 % |
+| 15 | 16.7 s | 0.7 s | 24.2 % | 10.3 % |
+| 20 | 39.0 s | 2.3 s | 24.3 % | 8.2 % |
+
+LP gap = (LP bound − MILP optimum) / MILP optimum. A stronger formulation is the main reason branch and bound
+becomes practical; this comparison is one of the paper's results.
+
 **Remark (tightness of the linearization).** $z$ and $\ell$ are only bounded from below and appear in the objective
 with a negative sign (travel cost) and in (8) as consumed time. Any optimal solution therefore sets them to the
 smallest feasible value, which equals the product of the binaries. They need not be declared integer.
@@ -183,7 +213,7 @@ smallest feasible value, which equals the product of the binaries. They need not
 - **Model size:** $|x| \le S\,|V|\,|T|$ binaries, $|z| \le (S-1)\,|V|^2\,|T|$ continuous variables. The time-indexed
   arcs dominate (≈ 1.9 M for $|V| = 200$, $S = 3$). For large instances arcs are pruned to the $n$ nearest
   neighbors of $u$; this is a **heuristic restriction** of the MILP and is reported as such.
-- **Weak spot:** big-M in (8) weakens the LP relaxation. The LP bound (and its duals) are therefore loose; we
+- **Weak spot:** big-M in (8) weakens the LP relaxation; the flow formulation (§7.1) reduces but does not remove the LP gap. The LP bound (and its duals) are therefore only approximate; we
   measure this gap explicitly instead of hiding it.
 
 ## 9. Special case $S = 1$ (single venue): enumeration baseline
