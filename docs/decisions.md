@@ -1,0 +1,64 @@
+# Decision Log
+
+Decisions taken so far and **why**. Read this before proposing to change the topic, model, tools or workflow.
+Add new decisions at the bottom (date, decision, reason, who). Do not delete old ones; if a decision is reversed,
+add a new entry that says so.
+
+## Topic and framing
+
+**D1 · 2026-12-02 · Topic: context-aware group activity itinerary planning** (Cem)
+A group of friends plans an evening; preferences, budget, weather, traffic and distance matter.
+*Why:* original and motivating; covers most of the syllabus (integer programming, LP relaxation/duality, graph
+algorithms, metaheuristics); good live demo. Alternatives considered and dropped: edge-computing task offloading
+(stronger KKT story, but less motivating), VM placement (safe, less original), SDN traffic engineering (overlaps
+with the week-13 lab).
+
+**D2 · 2026-12-02 · Present it as a computer engineering problem, no application** (Cem)
+The brief requires "a computer engineering problem". Framing: group recommender / decision-support system, graph
+algorithms on a road network, NP-hardness and the exact-vs-heuristic runtime/quality trade-off.
+We do **not** build a mobile or web app (Cem explicitly does not want one); code is Python + notebooks.
+No user survey: preferences are synthetic, robustness is tested over group types instead.
+
+**D3 · 2026-12-02 · Multi-stop itinerary, not a single venue** (Cem + Claude)
+With one venue the problem is a ranking of |V|·|T| ≈ 5 000 (venue, time) options, solved by enumeration in
+milliseconds; the instructor would call that trivial. With S ≥ 2 stops the choices are coupled (location, time,
+weather, shared budget, fairness over the whole evening) and the search space explodes. The S = 1 case is kept as
+a **baseline** (experiment E1) to motivate optimization. After the first stop the group travels **together**;
+only home → first and last → home are individual.
+
+## Model
+
+**D4 · 2026-12-02 · Time-indexed MILP, slots of Δ = 15 min, horizon 18:00–24:00** (Claude, accepted by Cem)
+Time indexing makes weather, opening hours and time-dependent traffic easy: inadmissible (venue, start slot)
+pairs are simply not created. Δ is a parameter; experiment E7 studies 5/10/15/30 min.
+
+**D5 · 2026-12-02 · Objective: λ·mean utility + (1−λ)·min utility** (Claude, accepted by Cem)
+λ = 1 utilitarian, λ = 0 least misery. Utility = venue enjoyment − α·travel − β·idle. Home travel differs per
+member, so fairness also covers "who has to travel far".
+
+**D6 · 2026-12-02 · Traffic = time-of-day congestion profile** (Cem asked for traffic)
+Rush hour 18:00–19:30 ×1.5, 19:30–21:00 ×1.2, later ×1.0, storm ×1.2. Real-time traffic APIs are paid; the
+profile is standard in time-dependent routing and is reported as a limitation. FIFO is enforced ("you may wait").
+The first stop can only start when **every** member can arrive.
+
+**D7 · 2026-12-02 · Idle-time penalty β = 0.25 and outdoor venues close at 22:00** (Cem)
+Without them the optimum contained unrealistic plans (beach at midnight, 30-min idle gaps). Both keep the model
+linear; β ≤ α is required for the linearization.
+
+**D8 · 2026-12-02 · Flow formulation is the default; big-M kept for comparison** (Claude, accepted by Cem)
+Both give the same integer optimum (verified against brute force), but the flow formulation has a much tighter LP
+relaxation (LP gap ~24 % → ~8 %) and is ~17× faster on 20 venues. The comparison is a paper result
+(formulation strength, week-12 topic).
+
+## Tools and workflow
+
+**D9 · 2026-12-02 · PuLP pinned to 2.9.0 (bundled CBC), HiGHS as backup** (Claude)
+PuLP ≥ 3 no longer ships CBC and 4.x changed the variable API. The course labs use PuLP/CBC.
+
+**D10 · 2026-12-02 · Synthetic venues until OSM data is ready** (Cem + Claude)
+Travel times = straight line × 1.3 at 30 km/h + 3 min. The OSM pipeline (teammate, `feature/osm-data`) only has to
+replace the venue list and the two travel-time matrices; the rest of the code stays the same.
+
+**D11 · 2026-12-02 · Git: small changes straight to `main`, big work on branches** (Cem)
+Commit per finished feature/file/meaningful step, not one giant commit and not every line.
+`gh` CLI is not installed on Cem's machine, so branches have been merged locally with `--no-ff`.

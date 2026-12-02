@@ -16,7 +16,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 > ve yol ağı (B), haritada çizim (B), related work (B).
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
-> model: `docs/model.md` · kod: `src/model_milp.py`, `src/solution.py`.
+> model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
 
 ---
 

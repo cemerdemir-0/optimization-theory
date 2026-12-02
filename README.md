@@ -2,7 +2,8 @@
 
 **CSE 413 – Optimization Theory and Applications · Akdeniz University · Fall 2026–2027**
 
-> Team project. New here? Read this file, then [`PHASES.md`](PHASES.md) (what to do and when) and
+> Team project. New here? Read this file, then [`PHASES.md`](PHASES.md) (status, what to do and when),
+> [`docs/decisions.md`](docs/decisions.md) (why things are the way they are) and
 > [`CONTRIBUTING.md`](CONTRIBUTING.md) (how we use Git).
 
 ## Problem

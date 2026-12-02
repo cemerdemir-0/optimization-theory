@@ -2,15 +2,34 @@
 
 Guidance for Claude (and any AI assistant) working in this repository.
 
+## Start and end of every session (mandatory)
+
+Two people work on this repo, each with their own AI assistant, and the assistants do not share memory.
+The repository is the only shared memory, so:
+
+**At the start of a session**
+1. `git pull` on `main`.
+2. Read the **"Son durum"** block at the top of `PHASES.md` (what is done, what is next, who does what).
+3. Read `docs/decisions.md` before proposing changes to the problem, the model, tools or workflow. Do **not**
+   reopen a decision recorded there unless the user explicitly asks; if new facts contradict one, say so.
+4. Read `docs/model.md` before touching `src/model_milp.py`, `src/solution.py` or anything that changes the model.
+5. Ask the user who they are (Cem = **A**, teammate = **B**) if it is not clear, then pick up their open tasks.
+
+**At the end of a session** (or after a major step)
+1. Tick finished tasks in `PHASES.md` and rewrite its **"Son durum"** block (date, done, next, open issues).
+2. Append any new decision (what + why) to `docs/decisions.md`.
+3. Append AI usage to `docs/ai_usage.md`.
+4. Run `python -m pytest -q`, commit and push, so the other person's assistant sees the same state.
+
 ## Project in one paragraph
 
 Term project for **CSE 413 Optimization Theory and Applications** (Akdeniz University, Computer Engineering, Fall 2026).
 We model **context-aware group activity itinerary planning** as an optimization problem: a group of friends with
 different preferences must choose a multi-stop evening itinerary (e.g. dinner → activity → café) over real venues
 on a real urban road network (Antalya, OpenStreetMap), subject to opening hours, a time budget, a per-person money
-budget and **hourly weather** (outdoor venues are infeasible in rainy slots). The objective trades off group utility,
-**fairness** (max-min utility, "least misery") and travel time. The problem is a variant of the
-**Team Orienteering Problem with Time Windows (TOPTW)** → integer program, NP-hard.
+budget, **hourly weather** (outdoor venues are infeasible in rainy slots) and **time-dependent traffic**. The
+objective trades off group utility, **fairness** (max-min utility, "least misery"), travel and idle time. The
+problem is a variant of the **(Time-Dependent) Orienteering Problem with Time Windows** → MILP, NP-hard.
 
 Deadline: **2026-12-13**. Phases and dates: see `PHASES.md`.
 
@@ -42,8 +61,10 @@ Always present the work as an engineering / algorithmic problem, never as a tour
 
 | Method | Role | Where |
 |---|---|---|
-| MILP with PuLP + CBC (branch and bound) | Exact solution, ground truth on small/medium instances | `src/model_milp.py` |
-| LP relaxation | Upper bound, optimality gap, dual values for sensitivity | `src/model_milp.py` |
+| MILP with PuLP 2.9 + CBC (branch and bound); `formulation="flow"` (default) or `"bigM"` | Exact solution, ground truth on small/medium instances | `src/model_milp.py` |
+| LP relaxation (`relax=True`) | Upper bound, optimality gap, dual values for sensitivity | `src/model_milp.py` |
+| Evaluator + brute force | Reference objective/constraint check; exact solver for tiny instances | `src/solution.py` |
+| Synthetic instances | Venues, groups, weather, traffic until OSM data exists | `src/generator.py`, `src/instance.py` |
 | Greedy constructive heuristic | Baseline | `src/heuristics.py` |
 | Simulated Annealing (optionally GA) | Large instances, compared to MILP | `src/heuristics.py` |
 | Dijkstra on OSM road graph | Travel-time matrix | `src/network.py` |
@@ -62,7 +83,8 @@ notebooks/         demo.ipynb for the live presentation, exploratory notebooks
 figures/           final figures used in the paper (PDF/PNG)
 results/           CSV/JSON outputs of experiments
 paper/             IEEE LaTeX source
-docs/              model.md (formulation), ai_usage.md (AI declaration log)
+tests/             pytest; MILP is checked against brute force
+docs/              model.md (formulation), decisions.md (decision log), ai_usage.md (AI declaration log)
 ```
 
 ## Coding conventions
@@ -86,6 +108,11 @@ feature, a file or a meaningful step is done — not one giant commit, not a com
 The syllabus requires declaring AI use in the report; undeclared use counts as plagiarism.
 Whenever an AI assistant contributes code, text or ideas, append a line to `docs/ai_usage.md`
 (date, who, tool, what for). The paper gets a short "AI Usage Statement" built from that log.
+
+## If the assistant is not Claude Code
+
+Claude Code loads this file automatically. Other assistants (claude.ai chat, ChatGPT, …) do not: paste or upload
+`CLAUDE.md`, `PHASES.md`, `docs/decisions.md` and `docs/model.md` at the start of the conversation.
 
 ## Communication
 
