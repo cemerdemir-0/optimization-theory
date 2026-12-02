@@ -10,6 +10,14 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = takım arkadaşı. Atamalar öneridir, ihtiyaca göre değiştirin.
 
+> **Son durum (2 Aralık akşamı):** Faz 1 (model + sentetik üretici) ve Faz 2'nin çoğu bitti: MILP iki formülasyonla
+> (big-M ve flow) çalışıyor, brute force ile doğrulandı, 21 test geçiyor. Flow formülasyonu 20 mekanda big-M'den
+> ~17 kat hızlı (LP gap %24 → %8). **Sıradaki:** Faz 3 (Greedy + Simulated Annealing). Açık kalanlar: OSM verisi
+> ve yol ağı (B), haritada çizim (B), related work (B).
+>
+> Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
+> model: `docs/model.md` · kod: `src/model_milp.py`, `src/solution.py`.
+
 ---
 
 ## Faz 0 — Kurulum · 2 Aralık

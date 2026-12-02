@@ -48,6 +48,7 @@ measured over the **whole evening** (a member may be compensated at a later stop
 | $d_{uv}(t)$ | travel time $u \to v$ departing in slot $t$, in slots: $\lceil \varphi_t\, d^0_{uv} / \Delta \rceil$ | derived |
 | $h_{kv}(t)$ | travel time between home of $k$ and $v$ departing in slot $t$, in slots: $\lceil \varphi_t\, h^0_{kv} / \Delta \rceil$ | derived |
 | $\alpha \ge 0$ | utility lost per slot of travel | parameter |
+| $\beta \in [0, \alpha]$ | utility lost per slot the group waits idle between stops | parameter |
 | $\lambda \in [0,1]$ | efficiency–fairness weight | parameter (swept in E3) |
 | $M$ | big-M constant, $M = |T| + \max_v \delta_v + \max_{u,v,t} d_{uv}(t)$ | derived |
 
@@ -115,8 +116,18 @@ $$
 U_k = \sum_{s,v} p_{kv}\, y_{sv} \;-\; \alpha\Big(
 \underbrace{\sum_{v,t} h_{kv}(t)\, x_{1vt}}_{\text{home}\to\text{first}}
 + \underbrace{\sum_{s,v,t} h_{kv}(t+\delta_v)\, \ell_{svt}}_{\text{last}\to\text{home}}
-+ \underbrace{\sum_{s<S}\sum_{u,t,v} d_{uv}(t+\delta_u)\, z_{sutv}}_{\text{shared legs}}\Big) \qquad \forall k
++ \underbrace{\sum_{s<S}\sum_{u,t,v} d_{uv}(t+\delta_u)\, z_{sutv}}_{\text{shared legs}}\Big)
+\;-\; \beta\, I \qquad \forall k
 $$
+
+where the **idle time** of the group (waiting between stops) is linear in the variables:
+
+$$
+I = \underbrace{\sum_{s,v,t} (t+\delta_v)\,\ell_{svt}}_{\text{end of last visit}} - \tau_1 - \sum_{s,v}\delta_v\, y_{sv} - \sum_{s<S}\sum_{u,t,v} d_{uv}(t+\delta_u)\, z_{sutv}.
+$$
+
+Shared travel therefore enters $U_k$ with weight $-(\alpha-\beta)$; requiring $\beta \le \alpha$ keeps it a cost,
+which the linearization of $z$ relies on (remark in §7).
 
 $$
 \eta \le U_k \qquad \forall k \in K
@@ -248,8 +259,10 @@ optimization: experiment E1 shows how the search space and the MILP runtime grow
 | Horizon | 18:00–24:00 ($|T| = 24$ for $\Delta = 15$) |
 | $S$ | 3 (experiments: 1–4) |
 | $\alpha$ | 0.5 utility per slot |
+| $\beta$ | 0.25 utility per idle slot |
 | $\lambda$ | 0.5 (swept 0 → 1 in E3) |
 | $\delta_v$ | restaurant 6, café 4, cinema 8, bowling 6, bar 6, park 4 slots |
 | $\varphi_t$ | see §3.1 |
+| Outdoor venues (park, beach) | open until 22:00 (no night-time visits) |
 | $|K|$ | 3–12 |
 | $|V|$ | 10–200 |
