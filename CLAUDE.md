@@ -40,7 +40,9 @@ Deadline: **2026-12-13**. Phases and dates: see `PHASES.md`.
    and Discussion, Conclusion and Limitations, References.
 2. Code that reproduces **every** figure and table in the paper (`src/`, `experiments/`).
 3. A graphical abstract (`figures/graphical_abstract.*`).
-4. Final presentation: 15 min + **live demo** (`notebooks/demo.ipynb`).
+4. Final presentation: 15 min + **live demo** (`notebooks/demo.ipynb`): interactive folium map with ipywidgets
+   controls (weather, λ, budget, stops) that re-solve and redraw, plus a time simulation of the evening.
+   Planned for Phase 5, after heuristics and experiments; still a notebook, not an app (`docs/decisions.md` D12).
 
 Grading focus: **model** the problem, **choose a method that fits its structure**, **implement** it,
 **judge the result critically**. Learning outcome 3 also asks for duality/KKT-based certification and sensitivity

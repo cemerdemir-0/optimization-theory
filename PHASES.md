@@ -56,7 +56,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | [x] Amaç varyantları: ortalama fayda, max-min (adalet), ağırlıklı karışım (λ) | A | `feature/milp-model` |
 | [x] LP gevşetmesi: üst sınır + kısıtların dual değerleri (shadow price) | A | `feature/milp-model` |
 | [x] Çözüm doğrulayıcı + brute force (küçük örneklerde MILP'i doğrular) (`src/solution.py`) | A | `feature/milp-model` |
-| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib) | B | `feature/plotting` |
+| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (başlamazsa A) | `feature/plotting` |
 
 **Bitti kriteri:** Küçük örnekte MILP optimum buluyor, doğrulayıcı "feasible" diyor. Yağmurlu senaryoda açık hava mekanı seçilmiyor.
 
@@ -98,7 +98,12 @@ Her deney `experiments/` altında ayrı bir script. Çıktılar `results/*.csv` 
 | Görev | Kim | Branch |
 |---|---|---|
 | [ ] Eksik deneyler, bug fix | A + B | `fix/...` |
-| [ ] Canlı demo notebook'u: parametre değiştir (hava, λ, bütçe) → çöz → haritada göster (`notebooks/demo.ipynb`) | A | `feature/demo-notebook` |
+| [ ] Canlı demo notebook'u (`notebooks/demo.ipynb`), app değil, Jupyter içinde (bkz. D12): | A | `feature/demo-notebook` |
+| &nbsp;&nbsp;[ ] `ipywidgets` kontrolleri: hava, λ (adalet), bütçe, durak sayısı → değiştir → MILP çöz → harita yenilenir (`ipywidgets` o gün `requirements.txt`'ye eklenecek) | A | 〃 |
+| &nbsp;&nbsp;[ ] folium haritası (`src/plotting.py`'yi kullanır) + yanında kişi başı mutluluk çubukları (matplotlib) | A | 〃 |
+| &nbsp;&nbsp;[ ] Zaman simülasyonu: folium `TimestampedGeoJson` ile akşamın 18:00 → 24:00 oynatılması (grup nerede, yağmur ne zaman) | A | 〃 |
+| &nbsp;&nbsp;[ ] (Opsiyonel) "Tahmin yanılırsa": yağmur 1 saat erken başlarsa plan bozuluyor mu, yeniden planlama ne kazandırır → paper'da eleştirel değerlendirmeye de girer | A | 〃 |
+| &nbsp;&nbsp;[ ] Demo güvenliği: küçük örnek (20–30 mekan, < 2 sn çözüm); büyük örnekler önceden çözülüp kaydedilir; internet yoksa diye önceden kaydedilmiş HTML/PNG haritalar | A | 〃 |
 | [ ] README'de "Reproducing the results" komutları güncellenir | B | `docs/readme-update` |
 | [ ] **Code freeze** → `main` üzerinde `v1.0-code` tag'i | A | — |
 
@@ -130,7 +135,7 @@ Kontrol listesi:
 
 | Görev | Kim |
 |---|---|
-| [ ] Graphical abstract: tek görsel, problem → model → yöntem → ana sonuç (`figures/graphical_abstract.pdf`/`.png`) | B |
+| [ ] Graphical abstract: tek görsel, problem → model → yöntem → ana sonuç (`figures/graphical_abstract.pdf`/`.png`). Demo haritalarından (açık hava vs yağmur rotası) yararlanılabilir | B |
 | [ ] Repo temizliği: gereksiz dosyalar, README son hali, `requirements.txt` sabit sürümler | A |
 | [ ] Temiz bir ortamda baştan kurulum + tüm deneyleri çalıştırma testi | B |
 
@@ -147,7 +152,8 @@ Kontrol listesi:
 ## Sonra: Sunum (15. hafta)
 
 - [ ] 15 dakikalık slaytlar (paper figürlerinden)
-- [ ] Canlı demo provası: hava "yağmurlu" yapılınca planın değişmesi
+- [ ] Canlı demo provası: hava "yağmurlu" yapılınca haritadaki rotanın değişmesi, λ kaydırılınca adil plana geçiş, zaman simülasyonunun oynatılması
+- [ ] Yedek: internet/solver sorununa karşı önceden kaydedilmiş haritalar hazır
 - [ ] Olası sorulara hazırlık: *Neden MILP? Neden SA? Gap neden bu kadar? Dual değerler integer problemde ne anlama geliyor? Bu neden bir bilgisayar mühendisliği problemi?*
 
 ---
@@ -155,6 +161,7 @@ Kontrol listesi:
 ## Kesilecekler listesi (zaman yetmezse, sırayla)
 
 1. Genetik Algoritma
-2. Gerçek yol ağı → kuş uçuşu × katsayı
-3. E6 (grup tipleri) → E2 içine küçük bir alt deney olarak
-4. Stokastik hava modeli (zaten opsiyonel)
+2. Demo: "tahmin yanılırsa" senaryosu, ardından zaman simülasyonu (harita + kontroller kalır)
+3. Gerçek yol ağı → kuş uçuşu × katsayı
+4. E6 (grup tipleri) → E2 içine küçük bir alt deney olarak
+5. Stokastik hava modeli (zaten opsiyonel)

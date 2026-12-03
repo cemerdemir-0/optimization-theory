@@ -79,7 +79,8 @@ docs/          model formulation, AI usage log
 - [ ] IEEE paper (≤ 10 pages) – `paper/`
 - [ ] Reproducible code – `src/`, `experiments/`
 - [ ] Graphical abstract – `figures/`
-- [ ] Presentation + live demo – `notebooks/demo.ipynb`
+- [ ] Presentation + live demo – `notebooks/demo.ipynb` (interactive map: change weather, fairness weight or
+      budget, re-solve, and watch the route change; time simulation of the evening)
 
 ## AI usage
 

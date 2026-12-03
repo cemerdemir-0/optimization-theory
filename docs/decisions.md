@@ -62,3 +62,18 @@ replace the venue list and the two travel-time matrices; the rest of the code st
 **D11 · 2026-12-02 · Git: small changes straight to `main`, big work on branches** (Cem)
 Commit per finished feature/file/meaningful step, not one giant commit and not every line.
 `gh` CLI is not installed on Cem's machine, so branches have been merged locally with `--no-ff`.
+
+## Presentation
+
+**D12 · 2026-12-03 · Map visualization and live simulation in a Jupyter notebook** (Cem)
+The live demo shows results on an interactive map instead of raw Python output: `folium` (Leaflet map on
+OpenStreetMap tiles) for homes, venues and the route; `ipywidgets` controls (weather, λ, budget, number of stops)
+that re-solve the MILP and redraw the map; folium's `TimestampedGeoJson` plugin to play the evening 18:00 → 24:00;
+matplotlib for per-member utility bars. Optional: "what if the forecast is wrong" (rain starts earlier → does the
+plan break, what does re-planning gain).
+*Why:* makes the model's behaviour visible (rain moves outdoor stops, λ shifts to fairer plans); the same maps
+serve as paper figures and the graphical abstract. It stays a **notebook, not an app** (consistent with D2):
+Streamlit/Flask were rejected for that reason, Google Maps because it needs a paid API key.
+*When:* after heuristics and experiments (Phase 5, 7 Dec): results first, presentation second. Demo uses small
+instances (< 2 s) with pre-computed/pre-rendered fallbacks for large instances or no internet.
+`ipywidgets` is added to `requirements.txt` at that time.
