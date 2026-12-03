@@ -8,12 +8,12 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 > **Altın kural:** 7 Aralık akşamı **kod donar** (code freeze). Sonrasında sadece bug fix ve paper.
 > Paper için en az 3 tam gün kalmalı.
 
-**Kişiler:** **A** = Cem · **B** = takım arkadaşı. Atamalar öneridir, ihtiyaca göre değiştirin.
+**Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
 > **Son durum (2 Aralık akşamı):** Faz 1 (model + sentetik üretici) ve Faz 2'nin çoğu bitti: MILP iki formülasyonla
 > (big-M ve flow) çalışıyor, brute force ile doğrulandı, 21 test geçiyor. Flow formülasyonu 20 mekanda big-M'den
 > ~17 kat hızlı (LP gap %24 → %8). **Sıradaki:** Faz 3 (Greedy + Simulated Annealing). Açık kalanlar: OSM verisi
-> ve yol ağı (B), haritada çizim (B), related work (B).
+> ve yol ağı (Nisa), haritada çizim (Nisa), related work (Nisa).
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
 > model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
@@ -56,7 +56,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | [x] Amaç varyantları: ortalama fayda, max-min (adalet), ağırlıklı karışım (λ) | A | `feature/milp-model` |
 | [x] LP gevşetmesi: üst sınır + kısıtların dual değerleri (shadow price) | A | `feature/milp-model` |
 | [x] Çözüm doğrulayıcı + brute force (küçük örneklerde MILP'i doğrular) (`src/solution.py`) | A | `feature/milp-model` |
-| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (başlamazsa A) | `feature/plotting` |
+| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (Nisa; başlamazsa A) | `feature/plotting` |
 
 **Bitti kriteri:** Küçük örnekte MILP optimum buluyor, doğrulayıcı "feasible" diyor. Yağmurlu senaryoda açık hava mekanı seçilmiyor.
 

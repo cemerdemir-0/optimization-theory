@@ -56,7 +56,7 @@ relaxation (LP gap ~24 % → ~8 %) and is ~17× faster on 20 venues. The compari
 PuLP ≥ 3 no longer ships CBC and 4.x changed the variable API. The course labs use PuLP/CBC.
 
 **D10 · 2026-12-02 · Synthetic venues until OSM data is ready** (Cem + Claude)
-Travel times = straight line × 1.3 at 30 km/h + 3 min. The OSM pipeline (teammate, `feature/osm-data`) only has to
+Travel times = straight line × 1.3 at 30 km/h + 3 min. The OSM pipeline (Nisa, `feature/osm-data`) only has to
 replace the venue list and the two travel-time matrices; the rest of the code stays the same.
 
 **D11 · 2026-12-02 · Git: small changes straight to `main`, big work on branches** (Cem)

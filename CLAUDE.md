@@ -4,7 +4,7 @@ Guidance for Claude (and any AI assistant) working in this repository.
 
 ## Start and end of every session (mandatory)
 
-Two people work on this repo, each with their own AI assistant, and the assistants do not share memory.
+Two people (Cem and Nisa) work on this repo, each with their own AI assistant, and the assistants do not share memory.
 The repository is the only shared memory, so:
 
 **At the start of a session**
@@ -13,7 +13,7 @@ The repository is the only shared memory, so:
 3. Read `docs/decisions.md` before proposing changes to the problem, the model, tools or workflow. Do **not**
    reopen a decision recorded there unless the user explicitly asks; if new facts contradict one, say so.
 4. Read `docs/model.md` before touching `src/model_milp.py`, `src/solution.py` or anything that changes the model.
-5. Ask the user who they are (Cem = **A**, teammate = **B**) if it is not clear, then pick up their open tasks.
+5. Ask the user who they are (Cem = **A**, Nisa = **B**) if it is not clear, then pick up their open tasks.
 
 **At the end of a session** (or after a major step)
 1. Tick finished tasks in `PHASES.md` and rewrite its **"Son durum"** block (date, done, next, open issues).

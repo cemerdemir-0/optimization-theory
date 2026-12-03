@@ -88,7 +88,7 @@ git commit -m "feat: add MILP decision variables and constraints"
 # 4. GitHub'a gönder
 git push -u origin feature/milp-model
 
-# 5. GitHub'da Pull Request aç → arkadaşın baksın → merge
+# 5. GitHub'da Pull Request aç → diğer kişi (Cem ↔ Nisa) baksın → merge
 ```
 
 Uzun süren bir branch'te `main` ilerlediyse:
