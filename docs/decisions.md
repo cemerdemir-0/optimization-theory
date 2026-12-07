@@ -98,3 +98,13 @@ penalized: they are cheap to check and a penalty weight would be one more parame
 solution; geometric cooling 2.0 → 0.01 over 20 000 iterations; best solution seen is returned; seeded.
 Preliminary check: optimum found in 45/45 runs (|V| = 10–30, 5 seeds each) and on |V| = 50, 100 (MILP 4–30 s,
 SA ~0.3 s). Experiments E1/E2 must confirm this on more instances and larger S before it goes into the paper.
+
+## Visualization
+
+**D15 · 2026-12-07 · Plotting: folium for the demo, matplotlib for the paper, OpenStreetMap tiles** (Nisa + Claude)
+`src/plotting.py` has `route_map` (interactive folium map: homes, candidate venues indoor blue / outdoor green,
+numbered stops with times and weather, red shared route, dashed personal home legs), `plot_route` (same picture in
+matplotlib, vector PDF for the paper, no tile download) and `plot_utilities` (U_k per member with min and mean).
+Functions only return figure objects; experiments save them. Default tiles are OpenStreetMap: CartoDB tiles now
+require an API key. Legs are straight lines until `src/network.py` exists; real road geometry can then be passed via
+`paths=` without changing callers.

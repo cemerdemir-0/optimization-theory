@@ -13,7 +13,8 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 > **Son durum (7 Aralık):** Faz 1–2 (model, üretici, MILP, LP, brute force) ve **Faz 3'ün çekirdeği bitti**:
 > `src/heuristics.py` içinde Greedy ve Simulated Annealing var, 65 test geçiyor. Ön sonuç (S=3, çatışmalı grup):
 > Greedy MILP optimumunun ortalama ~%23 gerisinde (< 0.01 sn); SA 10–100 mekanlı tüm denemelerde optimumu buldu
-> (~0.3 sn), MILP 100 mekanda 15–30 sn sürdü. **Sıradaki:** harita çizimi (`src/plotting.py`), OSM verisi + yol ağı,
+> (~0.3 sn), MILP 100 mekanda 15–30 sn sürdü. Harita çizimi de hazır (`src/plotting.py`: interaktif
+> folium haritası + makale için statik matplotlib + kişi başı fayda grafiği). **Sıradaki:** OSM verisi + yol ağı,
 > sonra Faz 4 deneyleri. Açık kalanlar: OSM verisi ve yol ağı, related work, Overleaf şablonu.
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
@@ -57,7 +58,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | [x] Amaç varyantları: ortalama fayda, max-min (adalet), ağırlıklı karışım (λ) | A | `feature/milp-model` |
 | [x] LP gevşetmesi: üst sınır + kısıtların dual değerleri (shadow price) | A | `feature/milp-model` |
 | [x] Çözüm doğrulayıcı + brute force (küçük örneklerde MILP'i doğrular) (`src/solution.py`) | A | `feature/milp-model` |
-| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (Nisa; başlamazsa A) | `feature/plotting` |
+| [x] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (Nisa; başlamazsa A) | `feature/plotting` |
 
 **Bitti kriteri:** Küçük örnekte MILP optimum buluyor, doğrulayıcı "feasible" diyor. Yağmurlu senaryoda açık hava mekanı seçilmiyor.
 

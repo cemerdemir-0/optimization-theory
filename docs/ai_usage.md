@@ -14,3 +14,4 @@ from this file.
 | 2026-12-02 | Cem | Claude (Claude Code) | Adding the idle-time penalty (beta) and 22:00 closing for outdoor venues to model, evaluator and MILP | Spotted unrealistic plans (beach at midnight, idle gaps) and decided on both rules |
 | 2026-12-07 | Nisa | Claude (Claude Code) | Analysing the repository and course brief into an ordered task list; implementing the greedy heuristic (src/heuristics.py) and its tests | Defined the task order, reviewed the greedy rule choice (ratio vs gain) and the gap results |
 | 2026-12-07 | Nisa | Claude (Claude Code) | Implementing simulated annealing (encoding, moves, cooling) and its tests; updating PHASES/decisions | Asked for careful, verified steps; reviewed the SA vs MILP/greedy comparison |
+| 2026-12-07 | Nisa | Claude (Claude Code) | Implementing map/route plotting (src/plotting.py) and its tests | Checked the rendered maps (clear vs. rain route) visually |
