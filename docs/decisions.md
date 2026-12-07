@@ -98,6 +98,12 @@ penalized: they are cheap to check and a penalty weight would be one more parame
 solution; geometric cooling 2.0 → 0.01 over 20 000 iterations; best solution seen is returned; seeded.
 Preliminary check: optimum found in 45/45 runs (|V| = 10–30, 5 seeds each) and on |V| = 50, 100 (MILP 4–30 s,
 SA ~0.3 s). Experiments E1/E2 must confirm this on more instances and larger S before it goes into the paper.
+*Update (same day):* a randomized check on 150 tiny instances (random weather, traffic, group type, λ, α, β, S)
+against brute force found no infeasible or wrong result, but SA missed the optimum in 4/150 (5 000 iterations):
+always cases whose optimal **first stop starts late**, which local ±k shifts reach slowly. Fix: 30 % of first-stop
+shifts jump to a uniformly random start slot. Misses dropped to 2/150 (5 000 it.) and the hardest case went from
+7/10 to 10/10 seeds at the default 20 000 iterations; large-instance results unchanged. So SA is *not* exact:
+the paper must report its hit rate/gap, not claim optimality.
 
 ## Visualization
 

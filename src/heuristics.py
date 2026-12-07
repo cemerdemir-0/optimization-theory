@@ -153,8 +153,12 @@ def _encode(D: Discretized, itinerary: list[Stop]) -> list[Gene]:
     return genes
 
 
-def _neighbor(genes: list[Gene], S: int, V: int, rng: np.random.Generator) -> list[Gene]:
+FIRST_STOP_JUMP_PROB = 0.3  # share of first-stop shifts that jump to a uniformly random start slot
+
+
+def _neighbor(D: Discretized, genes: list[Gene], S: int, rng: np.random.Generator) -> list[Gene]:
     """One random move: add, remove, replace, swap or shift (change the waiting index k)."""
+    V = len(D.category)
     g = list(genes)
     used = {v for v, _ in g}
     moves = ["replace", "shift"]
@@ -177,11 +181,17 @@ def _neighbor(genes: list[Gene], S: int, V: int, rng: np.random.Generator) -> li
     elif move == "swap":
         i, j = rng.choice(len(g), size=2, replace=False)
         g[i], g[j] = (g[j][0], 0), (g[i][0], 0)
-    else:  # shift: start earlier/later; larger jumps for the first stop, whose index spans the evening
+    else:  # shift: start earlier/later
         i = int(rng.integers(len(g)))
         v, k = g[i]
-        step = int(rng.integers(1, 5)) if i == 0 else 1
-        g[i] = (v, max(0, k + step * (1 if rng.random() < 0.5 else -1)))
+        n_first = len(D.admissible_at_stop(0, v)) if i == 0 else 0
+        if i == 0 and n_first and rng.random() < FIRST_STOP_JUMP_PROB:
+            # the first stop's index spans the whole evening; local steps alone reach a late
+            # optimal start only slowly, so sometimes jump anywhere
+            g[i] = (v, int(rng.integers(n_first)))
+        else:
+            step = int(rng.integers(1, 5)) if i == 0 else 1
+            g[i] = (v, max(0, k + step * (1 if rng.random() < 0.5 else -1)))
     return g
 
 
@@ -202,7 +212,6 @@ def simulated_annealing(D: Discretized, S: int = 3, alpha: float = 0.5, lam: flo
     """
     start_time = time.perf_counter()
     rng = np.random.default_rng(seed)
-    V = len(D.category)
 
     if initial is None:
         initial = greedy(D, S, alpha, lam, beta).itinerary
@@ -217,7 +226,7 @@ def simulated_annealing(D: Discretized, S: int = 3, alpha: float = 0.5, lam: flo
     for _ in range(n_iter):
         if time_limit is not None and time.perf_counter() - start_time > time_limit:
             break
-        cand_genes = _neighbor(genes, S, V, rng)
+        cand_genes = _neighbor(D, genes, S, rng)
         temp *= cooling
         itin = _decode(D, cand_genes)
         if itin is None:

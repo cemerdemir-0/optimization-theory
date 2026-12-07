@@ -93,3 +93,14 @@ def test_encoding_roundtrip():
     D = discretize(generate_instance(20, 4, seed=0))
     for itin in (greedy(D).itinerary, solve_milp(D, S=3).itinerary):
         assert _decode(D, _encode(D, itin)) == itin
+
+
+def test_sa_finds_late_first_stop():
+    # regression: the optimum starts the first stop late (genes [(0, 9), (5, 0)]); before the
+    # random first-stop jump, SA found it in only 7 of 10 seeds
+    D = discretize(generate_instance(7, 4, group_type="conflicting", weather="clear",
+                                     traffic="rush_hour", seed=149))
+    _, best, _ = brute_force(D, 2, alpha=1.0, lam=1.0, beta=0.0)
+    for seed in range(5):
+        res = simulated_annealing(D, S=2, alpha=1.0, lam=1.0, beta=0.0, seed=seed)
+        assert res.objective == pytest.approx(best.objective, abs=1e-9)
