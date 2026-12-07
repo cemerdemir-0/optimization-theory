@@ -88,3 +88,13 @@ late venue (e.g. bowling 21:00-22:30) that leaves no room for more stops. On 9 c
 are kept (`rule=` argument); "ratio" is the default baseline, "gain" with S = 1 equals the enumeration baseline.
 Later stops start at the earliest admissible slot after arrival (waiting longer only adds idle time).
 Note: the generator's group types are `harmonious`, `conflicting`, `random` ("large" in PHASES E6 means many members).
+
+**D14 · 2026-12-07 · SA encoding: (venue, waiting index) genes; infeasible neighbors are rejected** (Nisa + Claude)
+A solution is a sequence of genes (v, k): stop 1 starts at the k-th admissible slot of v, every later stop at the
+k-th admissible slot at or after the group's arrival. Time feasibility (opening hours, weather, arrival, traffic)
+therefore holds by construction, and every feasible itinerary has exactly one encoding (SA can reach the optimum).
+Moves: add, remove, replace, swap, shift k. Budget / category / duplicate violations are **rejected** instead of
+penalized: they are cheap to check and a penalty weight would be one more parameter to tune. Start = greedy
+solution; geometric cooling 2.0 → 0.01 over 20 000 iterations; best solution seen is returned; seeded.
+Preliminary check: optimum found in 45/45 runs (|V| = 10–30, 5 seeds each) and on |V| = 50, 100 (MILP 4–30 s,
+SA ~0.3 s). Experiments E1/E2 must confirm this on more instances and larger S before it goes into the paper.

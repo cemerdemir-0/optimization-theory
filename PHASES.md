@@ -10,10 +10,11 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
-> **Son durum (2 Aralık akşamı):** Faz 1 (model + sentetik üretici) ve Faz 2'nin çoğu bitti: MILP iki formülasyonla
-> (big-M ve flow) çalışıyor, brute force ile doğrulandı, 21 test geçiyor. Flow formülasyonu 20 mekanda big-M'den
-> ~17 kat hızlı (LP gap %24 → %8). **Sıradaki:** Faz 3 (Greedy + Simulated Annealing). Açık kalanlar: OSM verisi
-> ve yol ağı (Nisa), haritada çizim (Nisa), related work (Nisa).
+> **Son durum (7 Aralık):** Faz 1–2 (model, üretici, MILP, LP, brute force) ve **Faz 3'ün çekirdeği bitti**:
+> `src/heuristics.py` içinde Greedy ve Simulated Annealing var, 65 test geçiyor. Ön sonuç (S=3, çatışmalı grup):
+> Greedy MILP optimumunun ortalama ~%23 gerisinde (< 0.01 sn); SA 10–100 mekanlı tüm denemelerde optimumu buldu
+> (~0.3 sn), MILP 100 mekanda 15–30 sn sürdü. **Sıradaki:** harita çizimi (`src/plotting.py`), OSM verisi + yol ağı,
+> sonra Faz 4 deneyleri. Açık kalanlar: OSM verisi ve yol ağı, related work, Overleaf şablonu.
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
 > model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
@@ -67,9 +68,9 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | Görev | Kim | Branch |
 |---|---|---|
 | [x] Greedy baseline: her adımda en yüksek "fayda / ek süre" oranı (`src/heuristics.py`, `rule="ratio"`/`"gain"`) | B | `feature/greedy` |
-| [ ] Simulated Annealing: komşuluk hamleleri (ekle, çıkar, değiştir, yer değiştir), soğutma takvimi, ceza fonksiyonu | A | `feature/simulated-annealing` |
+| [x] Simulated Annealing: komşuluk hamleleri (ekle, çıkar, değiştir, yer değiştir, zaman kaydır), geometrik soğutma; ceza yerine uygunsuz komşu reddediliyor (bkz. D14) | A (Nisa yaptı) | `feature/simulated-annealing` |
 | [ ] (Opsiyonel) Genetik Algoritma | — | `feature/genetic-algorithm` |
-| [ ] Birim testler: heuristic çıktıları doğrulayıcıdan geçiyor (`tests/`) | B | `feature/tests` |
+| [x] Birim testler: heuristic çıktıları doğrulayıcıdan geçiyor (`tests/test_heuristics.py`) | B | `feature/greedy`, `feature/simulated-annealing` |
 
 **Bitti kriteri:** Aynı örnekte MILP, Greedy ve SA çalışıyor. SA sonucu MILP'e yakın (gap raporlanıyor).
 
