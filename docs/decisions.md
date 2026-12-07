@@ -77,3 +77,14 @@ Streamlit/Flask were rejected for that reason, Google Maps because it needs a pa
 *When:* after heuristics and experiments (Phase 5, 7 Dec): results first, presentation second. Demo uses small
 instances (< 2 s) with pre-computed/pre-rendered fallbacks for large instances or no internet.
 `ipywidgets` is added to `requirements.txt` at that time.
+
+## Heuristics
+
+**D13 · 2026-12-07 · Greedy uses the "utility per consumed slot" rule, also for the first stop** (Nisa + Claude)
+Greedy appends the feasible stop with the best objective gain per extra slot of evening used; the first stop is
+scored as objective / end slot. Picking the best single stop first ("gain" rule) is myopic: it often chooses a
+late venue (e.g. bowling 21:00-22:30) that leaves no room for more stops. On 9 conflicting-group instances
+(|V| = 10-30, S = 3) the mean gap to the MILP optimum was ~23 % for "ratio" vs ~51 % for "gain". Both rules
+are kept (`rule=` argument); "ratio" is the default baseline, "gain" with S = 1 equals the enumeration baseline.
+Later stops start at the earliest admissible slot after arrival (waiting longer only adds idle time).
+Note: the generator's group types are `harmonious`, `conflicting`, `random` ("large" in PHASES E6 means many members).

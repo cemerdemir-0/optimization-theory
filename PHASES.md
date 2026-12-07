@@ -66,7 +66,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 | Görev | Kim | Branch |
 |---|---|---|
-| [ ] Greedy baseline: her adımda en yüksek "fayda / ek süre" oranı | B | `feature/greedy` |
+| [x] Greedy baseline: her adımda en yüksek "fayda / ek süre" oranı (`src/heuristics.py`, `rule="ratio"`/`"gain"`) | B | `feature/greedy` |
 | [ ] Simulated Annealing: komşuluk hamleleri (ekle, çıkar, değiştir, yer değiştir), soğutma takvimi, ceza fonksiyonu | A | `feature/simulated-annealing` |
 | [ ] (Opsiyonel) Genetik Algoritma | — | `feature/genetic-algorithm` |
 | [ ] Birim testler: heuristic çıktıları doğrulayıcıdan geçiyor (`tests/`) | B | `feature/tests` |
