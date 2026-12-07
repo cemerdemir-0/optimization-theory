@@ -7,8 +7,11 @@ MILP.
 
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass
+
+import numpy as np
 
 from src.instance import Discretized
 from src.solution import Evaluation, Stop, evaluate
@@ -108,3 +111,123 @@ def greedy(D: Discretized, S: int = 3, alpha: float = 0.5, lam: float = 0.5, bet
         current = best_eval
 
     return HeuristicResult(itinerary, current, time.perf_counter() - start_time)
+
+
+# ----------------------------------------------------------------------------- simulated annealing
+# A solution is encoded as a list of genes (venue, k). The start slot of every stop is decoded
+# from the genes: stop 1 starts at the k-th admissible start slot of its venue, every later stop at
+# the k-th admissible start slot at or after the group's arrival (k = 0: no extra waiting). Every
+# feasible itinerary has exactly one encoding, so SA can in principle reach the MILP optimum, and
+# time feasibility (opening hours, weather, arrival, traffic) holds by construction.
+
+Gene = tuple[int, int]
+
+
+def _decode(D: Discretized, genes: list[Gene]) -> list[Stop] | None:
+    """Genes -> itinerary, or None if some stop has no admissible start slot left."""
+    itinerary: list[Stop] = []
+    for s, (v, k) in enumerate(genes):
+        slots = D.admissible_at_stop(s, v)
+        if s > 0:
+            u, t_u = itinerary[-1]
+            depart = t_u + D.dur[u]
+            arrive = depart + D.d[depart, u, v]
+            slots = [t for t in slots if t >= arrive]
+        if k >= len(slots):
+            return None
+        itinerary.append((v, slots[k]))
+    return itinerary
+
+
+def _encode(D: Discretized, itinerary: list[Stop]) -> list[Gene]:
+    """Itinerary -> genes (inverse of :func:`_decode` for a time-feasible itinerary)."""
+    genes: list[Gene] = []
+    for s, (v, t) in enumerate(itinerary):
+        slots = D.admissible_at_stop(s, v)
+        if s > 0:
+            u, t_u = itinerary[s - 1]
+            depart = t_u + D.dur[u]
+            arrive = depart + D.d[depart, u, v]
+            slots = [x for x in slots if x >= arrive]
+        genes.append((v, slots.index(t)))
+    return genes
+
+
+def _neighbor(genes: list[Gene], S: int, V: int, rng: np.random.Generator) -> list[Gene]:
+    """One random move: add, remove, replace, swap or shift (change the waiting index k)."""
+    g = list(genes)
+    used = {v for v, _ in g}
+    moves = ["replace", "shift"]
+    if len(g) < S and len(used) < V:
+        moves.append("add")
+    if len(g) > 1:
+        moves += ["remove", "swap"]
+    move = moves[rng.integers(len(moves))]
+
+    if move == "add":
+        v = int(rng.choice([x for x in range(V) if x not in used]))
+        g.insert(int(rng.integers(len(g) + 1)), (v, 0))
+    elif move == "remove":
+        del g[int(rng.integers(len(g)))]
+    elif move == "replace":
+        free = [x for x in range(V) if x not in used]
+        if free:
+            i = int(rng.integers(len(g)))
+            g[i] = (int(rng.choice(free)), 0)
+    elif move == "swap":
+        i, j = rng.choice(len(g), size=2, replace=False)
+        g[i], g[j] = (g[j][0], 0), (g[i][0], 0)
+    else:  # shift: start earlier/later; larger jumps for the first stop, whose index spans the evening
+        i = int(rng.integers(len(g)))
+        v, k = g[i]
+        step = int(rng.integers(1, 5)) if i == 0 else 1
+        g[i] = (v, max(0, k + step * (1 if rng.random() < 0.5 else -1)))
+    return g
+
+
+def simulated_annealing(D: Discretized, S: int = 3, alpha: float = 0.5, lam: float = 0.5,
+                        beta: float = 0.25, n_iter: int = 20000, temp_start: float = 2.0,
+                        temp_end: float = 0.01, seed: int = 0, time_limit: float | None = None,
+                        initial: list[Stop] | None = None) -> HeuristicResult:
+    """Simulated annealing over itineraries (docs/model.md, section 10).
+
+    Starts from the greedy itinerary (or ``initial``), proposes one random move per iteration
+    (add / remove / replace a stop, swap two stops, shift a start time) and accepts a worse
+    neighbor with probability exp(delta / T). The temperature falls geometrically from
+    ``temp_start`` to ``temp_end`` over ``n_iter`` iterations. Infeasible neighbors (budget,
+    repeated category or venue, no admissible start slot) are rejected, so the current solution is
+    always feasible. Returns the best itinerary seen. Deterministic for a fixed ``seed``.
+
+    Runtime: O(n_iter * S * (|T| + |K|)); independent of the number of MILP variables.
+    """
+    start_time = time.perf_counter()
+    rng = np.random.default_rng(seed)
+    V = len(D.category)
+
+    if initial is None:
+        initial = greedy(D, S, alpha, lam, beta).itinerary
+    genes = _encode(D, initial)
+    cur = evaluate(D, initial, alpha, lam, S, beta=beta)
+    if not cur.feasible:
+        raise ValueError(f"initial itinerary is infeasible: {cur.violations}")
+    best_itin, best = list(initial), cur
+
+    cooling = (temp_end / temp_start) ** (1.0 / max(1, n_iter - 1))
+    temp = temp_start
+    for _ in range(n_iter):
+        if time_limit is not None and time.perf_counter() - start_time > time_limit:
+            break
+        cand_genes = _neighbor(genes, S, V, rng)
+        temp *= cooling
+        itin = _decode(D, cand_genes)
+        if itin is None:
+            continue
+        ev = evaluate(D, itin, alpha, lam, S, beta=beta)
+        if not ev.feasible:
+            continue
+        delta = ev.objective - cur.objective
+        if delta >= 0 or rng.random() < math.exp(delta / temp):
+            genes, cur = cand_genes, ev
+            if cur.objective > best.objective + 1e-12:
+                best_itin, best = itin, ev
+    return HeuristicResult(best_itin, best, time.perf_counter() - start_time)
