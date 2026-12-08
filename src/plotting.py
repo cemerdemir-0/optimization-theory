@@ -206,3 +206,105 @@ def plot_utilities(evaluation: Evaluation, member_names: Sequence[str] | None = 
     if title:
         ax.set_title(title, fontsize=10)
     return ax
+
+
+# --------------------------------------------------------------------------- time simulation
+WEATHER_STYLE = {"clear": ("#ecc94b", "clear"), "rain": ("#718096", "rain"), "storm": ("#2d3748", "storm")}
+
+
+def _along(line: Sequence[LatLon], frac: float) -> LatLon:
+    """Point at fraction ``frac`` (0..1) of the length of a polyline (planar approximation)."""
+    if len(line) == 1 or frac <= 0:
+        return tuple(line[0])
+    if frac >= 1:
+        return tuple(line[-1])
+    seg = [float(np.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(line[:-1], line[1:])]
+    total = sum(seg)
+    if total == 0:
+        return tuple(line[0])
+    target, acc = frac * total, 0.0
+    for (a, b), length in zip(zip(line[:-1], line[1:]), seg):
+        if acc + length >= target and length > 0:
+            f = (target - acc) / length
+            return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]))
+        acc += length
+    return tuple(line[-1])
+
+
+def member_positions(inst: Instance, D: Discretized, itinerary: list[Stop], minute: float,
+                     paths: dict[tuple[int, int], Sequence[LatLon]] | None = None) -> list[LatLon]:
+    """Where every member is ``minute`` minutes after the start of the horizon.
+
+    Members leave home just in time to reach the first stop at its start slot, stay at each venue for
+    the visit, travel together between stops (along ``paths`` if given) and leave for home when the last
+    visit ends. Travel times are the model's slot-based times (including congestion).
+    """
+    delta = D.delta
+    pts = [(inst.venues[v].lat, inst.venues[v].lon) for v, _ in itinerary]
+    v0, t0 = itinerary[0]
+    vl, tl = itinerary[-1]
+    end_last = (tl + int(D.dur[vl])) * delta
+    out = []
+    for k, m in enumerate(inst.members):
+        home = (m.lat, m.lon)
+        arrive_first = t0 * delta
+        leave_home = arrive_first - int(D.h[t0, k, v0]) * delta
+        back_home = end_last + int(D.h[tl + int(D.dur[vl]), k, vl]) * delta
+        if minute <= leave_home:
+            pos = home
+        elif minute < arrive_first:
+            pos = _along([home, pts[0]], (minute - leave_home) / (arrive_first - leave_home))
+        elif minute >= back_home:
+            pos = home
+        elif minute >= end_last:
+            pos = _along([pts[-1], home], (minute - end_last) / (back_home - end_last))
+        else:
+            pos = pts[-1]
+            for s, (v, t) in enumerate(itinerary):
+                start, end = t * delta, (t + int(D.dur[v])) * delta
+                if start <= minute < end:
+                    pos = pts[s]
+                    break
+                if s + 1 < len(itinerary):
+                    u_next, t_next = itinerary[s + 1]
+                    arrive = end + int(D.d[t + int(D.dur[v]), v, u_next]) * delta
+                    if end <= minute < t_next * delta:
+                        key = (v, u_next)
+                        line = list(paths[key]) if paths and key in paths else [pts[s], pts[s + 1]]
+                        frac = 1.0 if arrive == end else min(1.0, (minute - end) / (arrive - end))
+                        pos = _along(line, frac)
+                        break
+        out.append((float(pos[0]), float(pos[1])))
+    return out
+
+
+def timeline_map(inst: Instance, D: Discretized, itinerary: list[Stop], step_min: int = 5,
+                 paths: dict[tuple[int, int], Sequence[LatLon]] | None = None,
+                 date: str = "2026-12-12") -> folium.Map:
+    """Route map with a time slider that plays the evening (members moving, hourly weather badge)."""
+    from folium.plugins import TimestampedGeoJson
+
+    fmap = route_map(inst, D, itinerary, show_all_venues=False, paths=paths)
+    hh, mm = map(int, inst.horizon_start.split(":"))
+    lat0 = max(max(v.lat for v in inst.venues), max(m.lat for m in inst.members))
+    lon0 = min(min(v.lon for v in inst.venues), min(m.lon for m in inst.members))
+    features = []
+    for minute in range(0, D.T * D.delta + 1, step_min):
+        total = hh * 60 + mm + minute
+        stamp = f"{date}T{(total // 60) % 24:02d}:{total % 60:02d}:00" if total < 24 * 60 else f"{date}T23:59:59"
+        for k, (lat, lon) in enumerate(member_positions(inst, D, itinerary, minute, paths)):
+            features.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]},
+                             "properties": {"time": stamp, "popup": inst.members[k].name, "icon": "circle",
+                                            "iconstyle": {"fillColor": member_color(k), "fillOpacity": 1,
+                                                          "stroke": True, "color": "black", "weight": 1,
+                                                          "radius": 7}}})
+        w = D.weather[min(minute // D.delta, D.T - 1)]
+        color, label = WEATHER_STYLE[w]
+        features.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon0, lat0]},
+                         "properties": {"time": stamp, "popup": f"weather: {label}", "icon": "circle",
+                                        "iconstyle": {"fillColor": color, "fillOpacity": 0.9, "stroke": True,
+                                                      "color": "black", "weight": 1, "radius": 14}}})
+    TimestampedGeoJson({"type": "FeatureCollection", "features": features}, period=f"PT{step_min}M",
+                       duration=f"PT{step_min}M", add_last_point=False, auto_play=False, loop=False,
+                       max_speed=10, transition_time=200, date_options="HH:mm").add_to(fmap)
+    return fmap

@@ -8,4 +8,5 @@ osmnx>=1.9
 matplotlib>=3.8
 folium>=0.15
 jupyter>=1.0
+ipywidgets>=8.0     # demo notebook controls
 pytest>=8.0

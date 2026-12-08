@@ -10,17 +10,15 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
-> **Son durum (8 Aralık akşam):** Faz 1–4 bitti. Kod: MILP (big-M + flow), LP, brute force, Greedy, Simulated
-> Annealing (`src/heuristics.py`), harita çizimi (`src/plotting.py`), **gerçek veri**: OSM'den 861 Antalya mekanı
-> (`data/processed/venues.csv`) ve yol ağı + Dijkstra (`src/network.py`, grafik `data/raw/`'a ilk çalıştırmada iner).
-> **Deneyler E1–E7 bitti** (`experiments/`, sonuçlar `results/*.csv`, figürler `figures/*.pdf`; hepsi
-> `python -m experiments.run_all [--plot]`). Ana bulgular: MILP 100 mekana kadar optimal (~40 s), 150–200'de 300 s
-> sınırına takılıyor ve SA (0,4 s) ondan iyi; flow formülasyonu big-M'den 13–90× hızlı; SA 20k iterasyonda %90+
-> optimum, Greedy %30–40 geride; adaletin bedeli ort. %2,4; fırtına %40 fayda kaybı; trafiksiz yapılan plan yoğun
-> saatte 10'da 7 uygulanamaz; LP duali LP'yi iyi, MILP'i kötü tahmin ediyor; Δ=5 dk planı %1 iyileştiriyor, 11× yavaş.
-> **Sıradaki:** Faz 6 paper (Overleaf/IEEE şablonu, related work), graphical abstract, demo notebook.
-> Açık konu: CBC 2 kez zaman sınırından çok önce optimal olmayan çözümle durdu (tekrarlanamadı) → yeniden
-> çözme koruması var (D17).
+> **Son durum (8 Aralık gece):** Faz 1–4 bitti; paper taslağı, graphical abstract ve demo notebook hazır.
+> Kod + deneyler: PR #1 (`exp/experiments` → `main`, Cem'in incelemesini bekliyor). Lokal (henüz push yok):
+> `paper/draft` branch'i: **paper tam taslak** (`paper/main.tex`, 9 sayfa, 13 doğrulanmış kaynak, sayılar 3 kez
+> CSV'lerle kontrol edildi), örnek plan figürü, **graphical abstract** (`figures/graphical_abstract.*`),
+> **demo notebook** (`notebooks/demo.ipynb`: widget'larla çöz + harita + zaman simülasyonu; yedek haritalar
+> `notebooks/demo_maps/`). Her figür `python -m experiments.run_all [--plot]` ile üretilir.
+> **Sıradaki:** Cem ve Nisa paper'ı okur; teslimden hemen önce figür yerleşimi son düzen (metin kesinleşince);
+> temiz ortamda kurulum testi; `requirements.txt` sürümlerini sabitleme; code freeze; sunum slaytları.
+> Açık: CBC nadiren erken duruyor (D17, korumalı); "tahmin yanılırsa" demo maddesi opsiyonel, yapılmadı.
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
 > model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
@@ -34,7 +32,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | [x] Repo iskeleti, README, CLAUDE.md, PHASES.md, CONTRIBUTING.md | A | `main` (ilk commit) |
 | [ ] Herkes repoyu klonlar, `venv` kurar, `pip install -r requirements.txt` çalışır | A + B | — |
 | [ ] Hocaya konu onayı mesajı (MS Teams) | A | — |
-| [ ] Overleaf'te IEEE conference şablonu açılır, ikimiz de erişebiliriz | B | — |
+| [ ] IEEE şablonu: Overleaf yerine repoda `paper/` (IEEEtran, `pdflatex main`) | B | — |
 
 **Bitti kriteri:** İkimizin bilgisayarında da `python -c "import pulp, networkx, osmnx"` hatasız çalışıyor.
 
@@ -49,7 +47,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | [x] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
 | [x] Sentetik grup üretici: üye evleri, kategori tercihleri, bütçeler; grup tipleri: *uyumlu*, *çatışmalı*, *büyük* (`src/instances.py`) | A | `feature/instance-generator` |
 | [x] Hava senaryoları (saatlik *açık / yağmurlu / fırtına*) + trafik profili (saat bazlı yoğunluk katsayısı φ_t) | A | `feature/instance-generator` |
-| [ ] Related work için 6–8 makale (orienteering, TOPTW, group recommender, context-aware POI recommendation) → `docs/related_work.md` | B | `docs/related-work` |
+| [x] Related work için 6–8 makale (orienteering, TOPTW, group recommender, context-aware POI recommendation) → `docs/related_work.md` | B | `docs/related-work` | → 13 kaynak, `paper/references.bib`
 
 **Bitti kriteri:** `docs/model.md` ikimiz tarafından okundu ve onaylandı. Küçük bir örnek (5 kişi, 20 mekan) diske yazılabiliyor.
 
@@ -105,13 +103,13 @@ Her deney `experiments/` altında ayrı bir script. Çıktılar `results/*.csv` 
 | Görev | Kim | Branch |
 |---|---|---|
 | [ ] Eksik deneyler, bug fix | A + B | `fix/...` |
-| [ ] Canlı demo notebook'u (`notebooks/demo.ipynb`), app değil, Jupyter içinde (bkz. D12): | A | `feature/demo-notebook` |
-| &nbsp;&nbsp;[ ] `ipywidgets` kontrolleri: hava, λ (adalet), bütçe, durak sayısı → değiştir → MILP çöz → harita yenilenir (`ipywidgets` o gün `requirements.txt`'ye eklenecek) | A | 〃 |
-| &nbsp;&nbsp;[ ] folium haritası (`src/plotting.py`'yi kullanır) + yanında kişi başı mutluluk çubukları (matplotlib) | A | 〃 |
-| &nbsp;&nbsp;[ ] Zaman simülasyonu: folium `TimestampedGeoJson` ile akşamın 18:00 → 24:00 oynatılması (grup nerede, yağmur ne zaman) | A | 〃 |
+| [x] Canlı demo notebook'u (`notebooks/demo.ipynb`), app değil, Jupyter içinde (bkz. D12): | A | `feature/demo-notebook` |
+| &nbsp;&nbsp;[x] `ipywidgets` kontrolleri: hava, λ (adalet), bütçe, durak sayısı → değiştir → MILP çöz → harita yenilenir (`ipywidgets` o gün `requirements.txt`'ye eklenecek) | A | 〃 |
+| &nbsp;&nbsp;[x] folium haritası (`src/plotting.py`'yi kullanır) + yanında kişi başı mutluluk çubukları (matplotlib) | A | 〃 |
+| &nbsp;&nbsp;[x] Zaman simülasyonu: folium `TimestampedGeoJson` ile akşamın 18:00 → 24:00 oynatılması (grup nerede, yağmur ne zaman) | A | 〃 |
 | &nbsp;&nbsp;[ ] (Opsiyonel) "Tahmin yanılırsa": yağmur 1 saat erken başlarsa plan bozuluyor mu, yeniden planlama ne kazandırır → paper'da eleştirel değerlendirmeye de girer | A | 〃 |
-| &nbsp;&nbsp;[ ] Demo güvenliği: küçük örnek (20–30 mekan, < 2 sn çözüm); büyük örnekler önceden çözülüp kaydedilir; internet yoksa diye önceden kaydedilmiş HTML/PNG haritalar | A | 〃 |
-| [ ] README'de "Reproducing the results" komutları güncellenir | B | `docs/readme-update` |
+| &nbsp;&nbsp;[x] Demo güvenliği: küçük örnek (20–30 mekan, < 2 sn çözüm); büyük örnekler önceden çözülüp kaydedilir; internet yoksa diye önceden kaydedilmiş HTML/PNG haritalar | A | 〃 |
+| [x] README'de "Reproducing the results" komutları güncellenir | B | `docs/readme-update` |
 | [ ] **Code freeze** → `main` üzerinde `v1.0-code` tag'i | A | — |
 
 ---
@@ -124,17 +122,17 @@ Yazım sırası (kolaydan zora, sonuçlar hazırken):
 
 | Gün | Bölüm | Kim |
 |---|---|---|
-| 8 Ara | [ ] III. Problem Formulation (`docs/model.md`'den) · [ ] V. Experimental Setup | A · B |
-| 9 Ara | [ ] IV. Method · [ ] VI. Results and Discussion | A · A+B |
-| 10 Ara | [ ] II. Related Work · [ ] I. Introduction · [ ] VII. Conclusion and Limitations · [ ] Abstract + Index Terms | B · A · B · A |
+| 8 Ara | [x] III. Problem Formulation (`docs/model.md`'den) · [x] V. Experimental Setup | A · B |
+| 9 Ara | [x] IV. Method · [x] VI. Results and Discussion | A · A+B |
+| 10 Ara | [x] II. Related Work · [x] I. Introduction · [x] VII. Conclusion and Limitations · [x] Abstract + Index Terms | B · A · B · A |
 
 Kontrol listesi:
-- [ ] Problem sınıfı açıkça yazıldı (MILP, NP-hard, TOPTW varyantı)
-- [ ] Yöntem seçimi gerekçelendirildi ("neden bu yöntem bu yapıya uyuyor?")
-- [ ] Baseline'lar var (greedy, LP sınırı)
-- [ ] Eleştirel değerlendirme: sınırlılıklar, LP dualinin integer problemde yaklaşık olması, sentetik tercih verisi
-- [ ] Her figür ve tablo bir script'e bağlı
-- [ ] **AI Usage Statement** (`docs/ai_usage.md`'den)
+- [x] Problem sınıfı açıkça yazıldı (MILP, NP-hard, TOPTW varyantı)
+- [x] Yöntem seçimi gerekçelendirildi ("neden bu yöntem bu yapıya uyuyor?")
+- [x] Baseline'lar var (greedy, LP sınırı)
+- [x] Eleştirel değerlendirme: sınırlılıklar, LP dualinin integer problemde yaklaşık olması, sentetik tercih verisi
+- [x] Her figür ve tablo bir script'e bağlı
+- [x] **AI Usage Statement** (`docs/ai_usage.md`'den)
 
 ---
 
@@ -142,7 +140,7 @@ Kontrol listesi:
 
 | Görev | Kim |
 |---|---|
-| [ ] Graphical abstract: tek görsel, problem → model → yöntem → ana sonuç (`figures/graphical_abstract.pdf`/`.png`). Demo haritalarından (açık hava vs yağmur rotası) yararlanılabilir | B |
+| [x] Graphical abstract: tek görsel, problem → model → yöntem → ana sonuç (`figures/graphical_abstract.pdf`/`.png`). Demo haritalarından (açık hava vs yağmur rotası) yararlanılabilir | B |
 | [ ] Repo temizliği: gereksiz dosyalar, README son hali, `requirements.txt` sabit sürümler | A |
 | [ ] Temiz bir ortamda baştan kurulum + tüm deneyleri çalıştırma testi | B |
 
@@ -160,7 +158,7 @@ Kontrol listesi:
 
 - [ ] 15 dakikalık slaytlar (paper figürlerinden)
 - [ ] Canlı demo provası: hava "yağmurlu" yapılınca haritadaki rotanın değişmesi, λ kaydırılınca adil plana geçiş, zaman simülasyonunun oynatılması
-- [ ] Yedek: internet/solver sorununa karşı önceden kaydedilmiş haritalar hazır
+- [x] Yedek: internet/solver sorununa karşı önceden kaydedilmiş haritalar hazır
 - [ ] Olası sorulara hazırlık: *Neden MILP? Neden SA? Gap neden bu kadar? Dual değerler integer problemde ne anlama geliyor? Bu neden bir bilgisayar mühendisliği problemi?*
 
 ---

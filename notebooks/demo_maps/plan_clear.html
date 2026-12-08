@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_7703106d8513b7b050012067cbe76c37 {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_7703106d8513b7b050012067cbe76c37" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_7703106d8513b7b050012067cbe76c37 = L.map(
+                "map_7703106d8513b7b050012067cbe76c37",
+                {
+                    center: [0.0, 0.0],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 1,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_7703106d8513b7b050012067cbe76c37);
+
+            
+
+        
+    
+            var tile_layer_c3169aca1d5a81fe8e08c3ce1c9d5447 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_c3169aca1d5a81fe8e08c3ce1c9d5447.addTo(map_7703106d8513b7b050012067cbe76c37);
+        
+    
+            map_7703106d8513b7b050012067cbe76c37.fitBounds(
+                [[36.848778, 30.604354], [36.925862, 30.791604]],
+                {"padding": [20, 20]}
+            );
+        
+    
+            var feature_group_6341812144ec76f2daa32881d8a02d3e = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_d27e0ba5134ac1d92feefed68ba1d2c0 = L.circleMarker(
+                [36.851915, 30.782592],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_d27e0ba5134ac1d92feefed68ba1d2c0.bindTooltip(
+                `<div>
+                     Holly Garden (bar, indoor, 310 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_843056b21f0a78d82a2a0f31fd2a7f37 = L.circleMarker(
+                [36.863936, 30.635513],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_843056b21f0a78d82a2a0f31fd2a7f37.bindTooltip(
+                `<div>
+                     Neruda (bar, indoor, 460 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_942817c58028666c10c3e08ec404e77b = L.circleMarker(
+                [36.885782, 30.704491],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_942817c58028666c10c3e08ec404e77b.bindTooltip(
+                `<div>
+                     The Rock Bar (bar, indoor, 450 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_025d1d0b55ed99000046d401b4812561 = L.circleMarker(
+                [36.867803, 30.649831],
+                {"bubblingMouseEvents": true, "color": "#2f855a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2f855a", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_025d1d0b55ed99000046d401b4812561.bindTooltip(
+                `<div>
+                     Konyaaltı Sahili (beach, outdoor, 20 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ac94813b4b739624a5501c2f57d90fc5 = L.circleMarker(
+                [36.888413, 30.71021],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_ac94813b4b739624a5501c2f57d90fc5.bindTooltip(
+                `<div>
+                     Akdeniz Dondurma Salonu (cafe, indoor, 200 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1c39d8bd12dc7cf52b2fe0aeb6d39b0c = L.circleMarker(
+                [36.883602, 30.739867],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_1c39d8bd12dc7cf52b2fe0aeb6d39b0c.bindTooltip(
+                `<div>
+                     Ayvalık Tost (cafe, indoor, 120 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b978615851646ac85753d17aabf45040 = L.circleMarker(
+                [36.909723, 30.679321],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_b978615851646ac85753d17aabf45040.bindTooltip(
+                `<div>
+                     Cha (cafe, indoor, 130 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_beec43ad2e805ac32aef7f64549e2b8b = L.circleMarker(
+                [36.858875, 30.735251],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_beec43ad2e805ac32aef7f64549e2b8b.bindTooltip(
+                `<div>
+                     Faruk Güllüoğlu İstanbul (cafe, indoor, 270 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_79164cc869237e7cbabf1e5f3a96ebfa = L.circleMarker(
+                [36.852362, 30.755973],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_79164cc869237e7cbabf1e5f3a96ebfa.bindTooltip(
+                `<div>
+                     Midpoint (cafe, indoor, 180 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_50dc810a76a72ce3c5d6d26bff2f9b2f = L.circleMarker(
+                [36.859643, 30.791604],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_50dc810a76a72ce3c5d6d26bff2f9b2f.bindTooltip(
+                `<div>
+                     The Polo Arena (cafe, indoor, 130 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d6933998217091c5f3787bb2760e5cc8 = L.circleMarker(
+                [36.885766, 30.711144],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_d6933998217091c5f3787bb2760e5cc8.bindTooltip(
+                `<div>
+                     Antalya Plaza (cinema, indoor, 220 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1317af7bd8be35af0fdd801f82a32e0e = L.circleMarker(
+                [36.925862, 30.709638],
+                {"bubblingMouseEvents": true, "color": "#2f855a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2f855a", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_1317af7bd8be35af0fdd801f82a32e0e.bindTooltip(
+                `<div>
+                     Kent Meydanı 2 (park, outdoor, 0 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_dcb3ba3eb8f8dcc23d5ac939d12d8051 = L.circleMarker(
+                [36.888943, 30.675711],
+                {"bubblingMouseEvents": true, "color": "#2f855a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2f855a", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_dcb3ba3eb8f8dcc23d5ac939d12d8051.bindTooltip(
+                `<div>
+                     Millet Bahçesi (park, outdoor, 0 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7b2cc36af40d635585c362224903dbd0 = L.circleMarker(
+                [36.853167, 30.748804],
+                {"bubblingMouseEvents": true, "color": "#2f855a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2f855a", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_7b2cc36af40d635585c362224903dbd0.bindTooltip(
+                `<div>
+                     Nazlı Sitesi Parkı (park, outdoor, 0 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_cbcbc2695df8c00469eadfd239470a81 = L.circleMarker(
+                [36.849349, 30.617681],
+                {"bubblingMouseEvents": true, "color": "#2f855a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2f855a", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_cbcbc2695df8c00469eadfd239470a81.bindTooltip(
+                `<div>
+                     Ülkü Erülkümen Parkı (park, outdoor, 0 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0755790738d7a0fdfaa13f85163e88f7 = L.circleMarker(
+                [36.853304, 30.782747],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_0755790738d7a0fdfaa13f85163e88f7.bindTooltip(
+                `<div>
+                     Buhara (restaurant, indoor, 280 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_110424cbf950d4be0a800eaa066b5d77 = L.circleMarker(
+                [36.8513, 30.77994],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_110424cbf950d4be0a800eaa066b5d77.bindTooltip(
+                `<div>
+                     Flamingo lara (restaurant, indoor, 560 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7d23b6c75a63902f4ab59dd009ce044f = L.circleMarker(
+                [36.885578, 30.704573],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_7d23b6c75a63902f4ab59dd009ce044f.bindTooltip(
+                `<div>
+                     Gizle bahci (restaurant, indoor, 650 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6982a4d5680c1bc02c793a3d2a8ebe04 = L.circleMarker(
+                [36.848778, 30.753789],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_6982a4d5680c1bc02c793a3d2a8ebe04.bindTooltip(
+                `<div>
+                     Kafeden (restaurant, indoor, 790 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9ff4db816a2b58a8bddce8e27a2c930b = L.circleMarker(
+                [36.885505, 30.701809],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_9ff4db816a2b58a8bddce8e27a2c930b.bindTooltip(
+                `<div>
+                     Liman Restaurant (restaurant, indoor, 530 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7ce2cf499e6593a3a39c0c586b65a6ee = L.circleMarker(
+                [36.858897, 30.735146],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_7ce2cf499e6593a3a39c0c586b65a6ee.bindTooltip(
+                `<div>
+                     Osmanlı Çorba & Dürüm (restaurant, indoor, 840 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fcfdaf48fab146ea77427b39d283c514 = L.circleMarker(
+                [36.881721, 30.703808],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_fcfdaf48fab146ea77427b39d283c514.bindTooltip(
+                `<div>
+                     Pastorale (restaurant, indoor, 400 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_aa46ebcef14e175a6f289131185d5080 = L.circleMarker(
+                [36.884318, 30.686107],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_aa46ebcef14e175a6f289131185d5080.bindTooltip(
+                `<div>
+                     Queen Sahne Antalya (restaurant, indoor, 520 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2694ebb2cf9d61d8b0acad56d033c8c3 = L.circleMarker(
+                [36.856908, 30.623217],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_2694ebb2cf9d61d8b0acad56d033c8c3.bindTooltip(
+                `<div>
+                     Sıra Konyaaltı (restaurant, indoor, 770 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a736337eb2e609b19617bc45796e327a = L.circleMarker(
+                [36.884455, 30.704065],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_a736337eb2e609b19617bc45796e327a.bindTooltip(
+                `<div>
+                     The Korykos (restaurant, indoor, 790 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_cfafca18f800d514af48c9ee46f4378f = L.circleMarker(
+                [36.884176, 30.680665],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_cfafca18f800d514af48c9ee46f4378f.bindTooltip(
+                `<div>
+                     Varyant (restaurant, indoor, 380 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_72a3158a97be28dcd175e9ff2ee842e9 = L.circleMarker(
+                [36.889348, 30.706745],
+                {"bubblingMouseEvents": true, "color": "#2b6cb0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b6cb0", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 1}
+            ).addTo(feature_group_6341812144ec76f2daa32881d8a02d3e);
+        
+    
+            circle_marker_72a3158a97be28dcd175e9ff2ee842e9.bindTooltip(
+                `<div>
+                     İnci Börek (restaurant, indoor, 850 TL)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_6341812144ec76f2daa32881d8a02d3e.addTo(map_7703106d8513b7b050012067cbe76c37);
+        
+    
+            var feature_group_04b2f7a81d486d12aa760140e5c7580e = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_a11543aedb520f4173c6b6b3969a37ab = L.polyline(
+                [[36.887413, 30.778055], [36.864191, 30.635872]],
+                {"bubblingMouseEvents": true, "color": "#6b46c1", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#6b46c1", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var poly_line_128b69a1a6cc2c92598b241db80cd817 = L.polyline(
+                [[36.882092, 30.706994], [36.887413, 30.778055]],
+                {"bubblingMouseEvents": true, "color": "#6b46c1", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#6b46c1", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var marker_72a550b8a853a69779129e219f73c318 = L.marker(
+                [36.887413, 30.778055],
+                {
+}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var icon_15bb80e562031056166d93e070418270 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "lightgray",
+  "iconColor": "#6b46c1",
+  "icon": "home",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_72a550b8a853a69779129e219f73c318.bindTooltip(
+                `<div>
+                     Ali · utility 12.44 · budget 1150 TL
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_72a550b8a853a69779129e219f73c318.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_72a550b8a853a69779129e219f73c318.setIcon(icon_15bb80e562031056166d93e070418270);
+            
+    
+            var poly_line_922dca77dabde6069ae5d14d254e1403 = L.polyline(
+                [[36.883528, 30.630056], [36.864191, 30.635872]],
+                {"bubblingMouseEvents": true, "color": "#d69e2e", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#d69e2e", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var poly_line_e042e922ad1418612664ddc094ccb8c1 = L.polyline(
+                [[36.882092, 30.706994], [36.883528, 30.630056]],
+                {"bubblingMouseEvents": true, "color": "#d69e2e", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#d69e2e", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var marker_cca6ad920e15e8cf959bf2aa06c5e37d = L.marker(
+                [36.883528, 30.630056],
+                {
+}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var icon_0d33cbc8146d97e400a715fd138ce69d = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "lightgray",
+  "iconColor": "#d69e2e",
+  "icon": "home",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_cca6ad920e15e8cf959bf2aa06c5e37d.bindTooltip(
+                `<div>
+                     Ayse · utility 19.86 · budget 800 TL
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_cca6ad920e15e8cf959bf2aa06c5e37d.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_cca6ad920e15e8cf959bf2aa06c5e37d.setIcon(icon_0d33cbc8146d97e400a715fd138ce69d);
+            
+    
+            var poly_line_0fc0159b321e14674eece908f15fc975 = L.polyline(
+                [[36.880909, 30.734399], [36.864191, 30.635872]],
+                {"bubblingMouseEvents": true, "color": "#dd6b20", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#dd6b20", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var poly_line_09c2a183439cf35f0d8e421f8730c8fe = L.polyline(
+                [[36.882092, 30.706994], [36.880909, 30.734399]],
+                {"bubblingMouseEvents": true, "color": "#dd6b20", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#dd6b20", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var marker_286e53ae230f94ae0c3b3a4d21b748ee = L.marker(
+                [36.880909, 30.734399],
+                {
+}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var icon_821c4396649d595dbf41792baa36d453 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "lightgray",
+  "iconColor": "#dd6b20",
+  "icon": "home",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_286e53ae230f94ae0c3b3a4d21b748ee.bindTooltip(
+                `<div>
+                     Mert · utility 12.47 · budget 1200 TL
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_286e53ae230f94ae0c3b3a4d21b748ee.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_286e53ae230f94ae0c3b3a4d21b748ee.setIcon(icon_821c4396649d595dbf41792baa36d453);
+            
+    
+            var poly_line_b4c7e83a50e328b232701492b2ddf669 = L.polyline(
+                [[36.894993, 30.685046], [36.864191, 30.635872]],
+                {"bubblingMouseEvents": true, "color": "#319795", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#319795", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var poly_line_69442bc06cc9a976d710b6ecd769ef4e = L.polyline(
+                [[36.882092, 30.706994], [36.894993, 30.685046]],
+                {"bubblingMouseEvents": true, "color": "#319795", "dashArray": "6 6", "dashOffset": null, "fill": false, "fillColor": "#319795", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var marker_da1be39ab004bd120884a62cca30c62d = L.marker(
+                [36.894993, 30.685046],
+                {
+}
+            ).addTo(feature_group_04b2f7a81d486d12aa760140e5c7580e);
+        
+    
+            var icon_e21d254c6c47ba8ac4692ce18d1995ce = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "lightgray",
+  "iconColor": "#319795",
+  "icon": "home",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_da1be39ab004bd120884a62cca30c62d.bindTooltip(
+                `<div>
+                     Zeynep · utility 16.88 · budget 1300 TL
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_da1be39ab004bd120884a62cca30c62d.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_da1be39ab004bd120884a62cca30c62d.setIcon(icon_e21d254c6c47ba8ac4692ce18d1995ce);
+            
+    
+            feature_group_04b2f7a81d486d12aa760140e5c7580e.addTo(map_7703106d8513b7b050012067cbe76c37);
+        
+    
+            var feature_group_cfb40374d5ccb3ed23af1e51d2ba620e = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_fac736b7938a5e77e837fe99c3dc10cc = L.polyline(
+                [[36.8642006, 30.6355651], [36.863809, 30.6349241], [36.8644136, 30.6343768], [36.8650416, 30.6338084], [36.865167, 30.6336847], [36.8651005, 30.6335836], [36.8641206, 30.6320915], [36.8624143, 30.6294981], [36.8609266, 30.627156], [36.8609054, 30.6271283], [36.860336, 30.6263022], [36.859174, 30.6245615], [36.8542007, 30.6190388], [36.8530497, 30.6178], [36.852216, 30.6169028], [36.8520799, 30.6167564], [36.8520977, 30.6159702], [36.8523599, 30.6155923], [36.852933, 30.6147701], [36.8535141, 30.6139865], [36.8546555, 30.6123307], [36.8558302, 30.6106487], [36.8562256, 30.6100685], [36.8567104, 30.609364], [36.8574538, 30.6082898], [36.858472, 30.6068339], [36.8595173, 30.6053268], [36.8605495, 30.603846], [36.8610038, 30.6045174]],
+                {"bubblingMouseEvents": true, "color": "#c53030", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#c53030", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_cfb40374d5ccb3ed23af1e51d2ba620e);
+        
+    
+            var poly_line_bc98dbf520dfc5ba000a4cccbedfec5a = L.polyline(
+                [[36.8610038, 30.6045174], [36.8604866, 30.6052711], [36.8600183, 30.6059675], [36.8595173, 30.6053268], [36.8594449, 30.6052313], [36.8583945, 30.6067756], [36.8573437, 30.6082741], [36.8566337, 30.6093057], [36.8557528, 30.610566], [36.8545803, 30.6122353], [36.8534272, 30.6138933], [36.8528535, 30.6147256], [36.8522482, 30.615549], [36.8520304, 30.6158663], [36.8516889, 30.6163256], [36.8515863, 30.616466], [36.8516759, 30.6165625], [36.8519949, 30.6169111], [36.8529466, 30.6179512], [36.8542083, 30.61933], [36.8575142, 30.6229112], [36.8588329, 30.6244195], [36.8598257, 30.6258351], [36.8607612, 30.6272766], [36.8607812, 30.6273084], [36.8628967, 30.6305318], [36.8638758, 30.6320482], [36.8642084, 30.6325459], [36.8649751, 30.6337032], [36.8650416, 30.6338084], [36.8666001, 30.636185], [36.8673395, 30.6373309], [36.8681593, 30.6387879], [36.872247, 30.6417249], [36.8729793, 30.64209], [36.8745516, 30.6428666], [36.8746209, 30.6429185], [36.8757622, 30.643996], [36.8764296, 30.644979], [36.8771053, 30.6460078], [36.8786334, 30.6484925], [36.8793744, 30.6499442], [36.879508, 30.6502848], [36.8795539, 30.6504147], [36.8796774, 30.6507577], [36.8800494, 30.651719], [36.8806585, 30.6537547], [36.8816516, 30.6552982], [36.8838574, 30.6587108], [36.885904, 30.6677438], [36.8867966, 30.6726259], [36.8883421, 30.6807696], [36.8883597, 30.6808999], [36.8886508, 30.6826046], [36.8888039, 30.6834647], [36.8892246, 30.6858573], [36.8894506, 30.6869907], [36.889842, 30.6890698], [36.8899525, 30.689599], [36.8903913, 30.6918401], [36.8904361, 30.692084], [36.8904903, 30.6925818], [36.8907318, 30.6939853], [36.8907983, 30.6943491], [36.8908134, 30.6944277], [36.8908169, 30.6947751], [36.8901952, 30.6951859], [36.8892845, 30.6956564], [36.8887914, 30.6959951], [36.887464, 30.6968053], [36.886933, 30.6971438], [36.8861991, 30.6976143], [36.8860679, 30.6976723], [36.8856924, 30.6979679], [36.8859244, 30.6996992], [36.8863435, 30.7010767], [36.884964, 30.7012667], [36.885192, 30.7025956], [36.8856664, 30.7025024], [36.885793, 30.7032411], [36.8857673, 30.7033124], [36.8856809, 30.7036605], [36.8854842, 30.7037844], [36.8850085, 30.7039139], [36.8852409, 30.7045075], [36.8852764, 30.7047265], [36.8850712, 30.7050454], [36.8846449, 30.7053995], [36.8842182, 30.7056862], [36.884107, 30.7055612], [36.8839612, 30.7057725], [36.8839064, 30.7058479], [36.8837263, 30.7056701], [36.8828367, 30.7068019], [36.8827266, 30.7066833], [36.8823208, 30.7068718]],
+                {"bubblingMouseEvents": true, "color": "#c53030", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#c53030", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_cfb40374d5ccb3ed23af1e51d2ba620e);
+        
+    
+            var marker_c1d4cd8e640c0dfc561feebe696867cc = L.marker(
+                [36.864191, 30.635872],
+                {
+}
+            ).addTo(feature_group_cfb40374d5ccb3ed23af1e51d2ba620e);
+        
+    
+            var div_icon_77966c1d280569303db297b64fe95440 = L.divIcon({
+  "html": "\u003cdiv style=\"background:#2b6cb0;color:white;border:2px solid #c53030;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:bold;font-size:13px;margin:-13px 0 0 -13px\"\u003e1\u003c/div\u003e",
+  "className": "empty",
+});
+        
+    
+        var popup_d5b3808911eaf5aba71abc43197ec82c = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_ed711f7d622857e25cae1f007ce18b5b = $(`<div id="html_ed711f7d622857e25cae1f007ce18b5b" style="width: 100.0%; height: 100.0%;"><b>1. Alaz Ocakbaşı</b><br>19:00–20:30 ☀<br>restaurant, indoor, 460 TL/person</div>`)[0];
+                popup_d5b3808911eaf5aba71abc43197ec82c.setContent(html_ed711f7d622857e25cae1f007ce18b5b);
+            
+        
+
+        marker_c1d4cd8e640c0dfc561feebe696867cc.bindPopup(popup_d5b3808911eaf5aba71abc43197ec82c)
+        ;
+
+        
+    
+    
+            marker_c1d4cd8e640c0dfc561feebe696867cc.bindTooltip(
+                `<div>
+                     <b>1. Alaz Ocakbaşı</b><br>19:00–20:30 ☀<br>restaurant, indoor, 460 TL/person
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_c1d4cd8e640c0dfc561feebe696867cc.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_c1d4cd8e640c0dfc561feebe696867cc.setIcon(div_icon_77966c1d280569303db297b64fe95440);
+            
+    
+            var marker_65ff3cb851668e18322d1978d31b0107 = L.marker(
+                [36.861152, 30.604354],
+                {
+}
+            ).addTo(feature_group_cfb40374d5ccb3ed23af1e51d2ba620e);
+        
+    
+            var div_icon_0d06c719fffeb60e70b2539c05fb1a50 = L.divIcon({
+  "html": "\u003cdiv style=\"background:#2f855a;color:white;border:2px solid #c53030;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:bold;font-size:13px;margin:-13px 0 0 -13px\"\u003e2\u003c/div\u003e",
+  "className": "empty",
+});
+        
+    
+        var popup_4bdceeb4bbfb9beb008d9fd3cc65b854 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_5092ff08a408d2c781db0de5ed81e803 = $(`<div id="html_5092ff08a408d2c781db0de5ed81e803" style="width: 100.0%; height: 100.0%;"><b>2. Kıldıranlar Parkı</b><br>20:45–21:45 ☀<br>park, outdoor, 0 TL/person</div>`)[0];
+                popup_4bdceeb4bbfb9beb008d9fd3cc65b854.setContent(html_5092ff08a408d2c781db0de5ed81e803);
+            
+        
+
+        marker_65ff3cb851668e18322d1978d31b0107.bindPopup(popup_4bdceeb4bbfb9beb008d9fd3cc65b854)
+        ;
+
+        
+    
+    
+            marker_65ff3cb851668e18322d1978d31b0107.bindTooltip(
+                `<div>
+                     <b>2. Kıldıranlar Parkı</b><br>20:45–21:45 ☀<br>park, outdoor, 0 TL/person
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_65ff3cb851668e18322d1978d31b0107.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_65ff3cb851668e18322d1978d31b0107.setIcon(div_icon_0d06c719fffeb60e70b2539c05fb1a50);
+            
+    
+            var marker_a3bfb0629dc4fa063e706ad38b1e87c5 = L.marker(
+                [36.882092, 30.706994],
+                {
+}
+            ).addTo(feature_group_cfb40374d5ccb3ed23af1e51d2ba620e);
+        
+    
+            var div_icon_c1657ecaad2f51dd0fd70b8a640af114 = L.divIcon({
+  "html": "\u003cdiv style=\"background:#2b6cb0;color:white;border:2px solid #c53030;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:bold;font-size:13px;margin:-13px 0 0 -13px\"\u003e3\u003c/div\u003e",
+  "className": "empty",
+});
+        
+    
+        var popup_94508674bc8d20ae56c99d34e33c7e10 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_43c6c831099b3f886cf0fe79074a7e30 = $(`<div id="html_43c6c831099b3f886cf0fe79074a7e30" style="width: 100.0%; height: 100.0%;"><b>3. Asi Bar</b><br>22:15–23:45 ☀<br>bar, indoor, 290 TL/person</div>`)[0];
+                popup_94508674bc8d20ae56c99d34e33c7e10.setContent(html_43c6c831099b3f886cf0fe79074a7e30);
+            
+        
+
+        marker_a3bfb0629dc4fa063e706ad38b1e87c5.bindPopup(popup_94508674bc8d20ae56c99d34e33c7e10)
+        ;
+
+        
+    
+    
+            marker_a3bfb0629dc4fa063e706ad38b1e87c5.bindTooltip(
+                `<div>
+                     <b>3. Asi Bar</b><br>22:15–23:45 ☀<br>bar, indoor, 290 TL/person
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_a3bfb0629dc4fa063e706ad38b1e87c5.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_a3bfb0629dc4fa063e706ad38b1e87c5.setIcon(div_icon_c1657ecaad2f51dd0fd70b8a640af114);
+            
+    
+            feature_group_cfb40374d5ccb3ed23af1e51d2ba620e.addTo(map_7703106d8513b7b050012067cbe76c37);
+        
+    
+            var layer_control_949e124dffe13d5707b6f5790affe257_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_c3169aca1d5a81fe8e08c3ce1c9d5447,
+                },
+                overlays :  {
+                    "Candidate venues" : feature_group_6341812144ec76f2daa32881d8a02d3e,
+                    "Members" : feature_group_04b2f7a81d486d12aa760140e5c7580e,
+                    "Itinerary" : feature_group_cfb40374d5ccb3ed23af1e51d2ba620e,
+                },
+            };
+            let layer_control_949e124dffe13d5707b6f5790affe257 = L.control.layers(
+                layer_control_949e124dffe13d5707b6f5790affe257_layers.base_layers,
+                layer_control_949e124dffe13d5707b6f5790affe257_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": true,
+  "autoZIndex": true,
+}
+            ).addTo(map_7703106d8513b7b050012067cbe76c37);
+
+        
+</script>
+</html>
