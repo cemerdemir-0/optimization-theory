@@ -137,3 +137,26 @@ traffic profile still applies on top). After calibration road/straight-line time
 *Why:* keeps all results comparable with the synthetic setting while adding real geography (coast, one-way
 streets, arterials). The factor is a calibration assumption, reported as a limitation (no real traffic data).
 Overpass `/status` is often down even when queries work, so osmnx's rate-limit check is disabled.
+
+## Experiments
+
+**D17 · 2026-12-08 · Experiment protocol (E1-E7)** (Nisa + Claude)
+*Default setting:* real OSM venues + road times (D16), conflicting group, evening rain, rush hour, |V| = 30, |K| = 4,
+S = 3, alpha = 0.5, beta = 0.25, lambda = 0.5, MILP = flow formulation with CBC, **300 s time limit** (runs that hit it
+are reported as "not proven optimal", never as optimal; CBC overshoots the limit by up to ~85 s). Every method's
+objective is recomputed with `src.solution.evaluate`, so all methods are compared on one scale. 5 seeds for E1 and E7,
+10 for the others. Runs are sequential with nothing else running, so runtimes are comparable (Apple M2, see
+`results/environment.txt`). Scripts are resumable; `EXP_OUT=<dir>` redirects outputs for smoke tests.
+*E7 units:* alpha and beta are penalties per slot, so a 5-min slot would triple the penalty of the same trip. E7
+scales both by Delta/15 (same penalty per minute), and re-scores every plan at 5-min resolution.
+*E5 scope:* only the per-person budget constraint is analysed (sweep of the poorest member's budget, 150-1000 TL).
+The time horizon is not a single constraint with a dual in the time-indexed model (it is encoded in the admissible
+slots), so its shadow price is not reported. The LP dual sign was checked by finite differences (8/9 exact, the
+ninth at a breakpoint).
+*CBC early stops:* twice (E6 smoke test, E7 Delta = 5) CBC returned "Solution Found" (feasible, not proven optimal)
+after 1-20 s, far below the time limit; solving the same model again gave the proven optimum. It was not
+reproducible (also not by running in parallel). `run_method` therefore re-solves once when a MILP stops
+non-optimally before 90 % of the time limit and records `retried=True`. In the final results every MILP run below
+the limit is proven optimal (1 retried row, E7).
+*Why:* honest runtime comparison and a single objective scale are needed for the runtime-vs-quality argument.
+

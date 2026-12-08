@@ -10,13 +10,17 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
-> **Son durum (8 Aralık sabah):** Faz 1–3 bitti. Kod: MILP (big-M + flow), LP, brute force, Greedy, Simulated
+> **Son durum (8 Aralık akşam):** Faz 1–4 bitti. Kod: MILP (big-M + flow), LP, brute force, Greedy, Simulated
 > Annealing (`src/heuristics.py`), harita çizimi (`src/plotting.py`), **gerçek veri**: OSM'den 861 Antalya mekanı
-> (`data/processed/venues.csv`, `src/osm_venues.py`) ve yol ağı + Dijkstra (`src/network.py`, grafik `data/raw/`'a
-> ilk çalıştırmada iner). 86 test geçiyor. Ön sonuç (S=3, çatışmalı grup, 30 gerçek mekan + gerçek yol süreleri):
-> SA her örnekte MILP optimumunu buldu, Greedy %17–50 geride. SA kesin yöntem değil (küçük örneklerde 148/150).
-> **Sıradaki:** Faz 4 deneyleri (E1–E7). Açık kalanlar: related work, Overleaf şablonu, demo notebook.
-> Gerçek veri: `instance_from_venues(read_venues_csv(...), ...)` + `with_road_times(inst, load_network())`.
+> (`data/processed/venues.csv`) ve yol ağı + Dijkstra (`src/network.py`, grafik `data/raw/`'a ilk çalıştırmada iner).
+> **Deneyler E1–E7 bitti** (`experiments/`, sonuçlar `results/*.csv`, figürler `figures/*.pdf`; hepsi
+> `python -m experiments.run_all [--plot]`). Ana bulgular: MILP 100 mekana kadar optimal (~40 s), 150–200'de 300 s
+> sınırına takılıyor ve SA (0,4 s) ondan iyi; flow formülasyonu big-M'den 13–90× hızlı; SA 20k iterasyonda %90+
+> optimum, Greedy %30–40 geride; adaletin bedeli ort. %2,4; fırtına %40 fayda kaybı; trafiksiz yapılan plan yoğun
+> saatte 10'da 7 uygulanamaz; LP duali LP'yi iyi, MILP'i kötü tahmin ediyor; Δ=5 dk planı %1 iyileştiriyor, 11× yavaş.
+> **Sıradaki:** Faz 6 paper (Overleaf/IEEE şablonu, related work), graphical abstract, demo notebook.
+> Açık konu: CBC 2 kez zaman sınırından çok önce optimal olmayan çözümle durdu (tekrarlanamadı) → yeniden
+> çözme koruması var (D17).
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
 > model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
@@ -84,13 +88,13 @@ Her deney `experiments/` altında ayrı bir script. Çıktılar `results/*.csv` 
 
 | # | Deney | Paper'daki soru | Kim |
 |---|---|---|---|
-| [ ] E1 | **Ölçeklenme:** durak sayısı S=1→4 (S=1 = basit sayım baseline), mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Neden optimizasyon gerekli? Exact yöntem nerede tıkanıyor? | A |
-| [ ] E2 | **Optimality gap:** SA ve Greedy'nin MILP'e (ve LP sınırına) uzaklığı, 10 seed | Heuristic ne kadar iyi? | A |
-| [ ] E3 | **Adalet Pareto eğrisi:** λ taranır, ortalama fayda vs en mutsuz üyenin faydası | Adaletin bedeli ne? | B |
-| [ ] E4 | **Bağlam etkisi:** hava (açık / yağmurlu / fırtına) ve trafik (sabit vs yoğun saat) senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
-| [ ] E5 | **Sensitivity:** zaman ve bütçe kısıtlarının shadow price'ı (LP) vs gerçek MILP değişimi | Kısıt gevşerse ne kazanılır? Dual integer problemde ne kadar güvenilir? | A |
-| [ ] E6 | **Grup tipleri:** uyumlu / çatışmalı / büyük grup | Sonuçlar tercih varsayımına ne kadar duyarlı? (robustness) | B |
-| [ ] E7 | **Zaman çözünürlüğü:** Δ = 5 / 10 / 15 / 30 dk; model boyutu, süre, çözüm kalitesi | Hassasiyet ile hesaplama maliyeti arasındaki denge | A |
+| [x] E1 | **Ölçeklenme:** durak sayısı S=1→4 (S=1 = basit sayım baseline), mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Neden optimizasyon gerekli? Exact yöntem nerede tıkanıyor? | A |
+| [x] E2 | **Optimality gap:** SA ve Greedy'nin MILP'e (ve LP sınırına) uzaklığı, 10 seed | Heuristic ne kadar iyi? | A |
+| [x] E3 | **Adalet Pareto eğrisi:** λ taranır, ortalama fayda vs en mutsuz üyenin faydası | Adaletin bedeli ne? | B |
+| [x] E4 | **Bağlam etkisi:** hava (açık / yağmurlu / fırtına) ve trafik (sabit vs yoğun saat) senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
+| [x] E5 | **Sensitivity:** bütçe kısıtının shadow price'ı (LP) vs gerçek MILP değişimi (zaman kısıtı yapılmadı, bkz. D17) | Kısıt gevşerse ne kazanılır? Dual integer problemde ne kadar güvenilir? | A |
+| [x] E6 | **Grup tipleri:** uyumlu / çatışmalı / büyük grup | Sonuçlar tercih varsayımına ne kadar duyarlı? (robustness) | B |
+| [x] E7 | **Zaman çözünürlüğü:** Δ = 5 / 10 / 15 / 30 dk; model boyutu, süre, çözüm kalitesi | Hassasiyet ile hesaplama maliyeti arasındaki denge | A |
 
 **Bitti kriteri:** Tüm figürler ve tablolar tek komutla yeniden üretilebiliyor.
 
