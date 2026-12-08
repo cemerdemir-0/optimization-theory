@@ -17,7 +17,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 > **demo notebook** (`notebooks/demo.ipynb`: widget'larla çöz + harita + zaman simülasyonu; yedek haritalar
 > `notebooks/demo_maps/`). Her figür `python -m experiments.run_all [--plot]` ile üretilir.
 > **Sıradaki:** Cem ve Nisa paper'ı okur; teslimden hemen önce figür yerleşimi son düzen (metin kesinleşince);
-> temiz ortamda kurulum testi; `requirements.txt` sürümlerini sabitleme; code freeze; sunum slaytları.
+> code freeze; sunum slaytları. (Temiz kurulum testi ve sürüm sabitleme 8 Ara gece yapıldı.)
 > Açık: CBC nadiren erken duruyor (D17, korumalı); "tahmin yanılırsa" demo maddesi opsiyonel, yapılmadı.
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
@@ -142,7 +142,7 @@ Kontrol listesi:
 |---|---|
 | [x] Graphical abstract: tek görsel, problem → model → yöntem → ana sonuç (`figures/graphical_abstract.pdf`/`.png`). Demo haritalarından (açık hava vs yağmur rotası) yararlanılabilir | B |
 | [ ] Repo temizliği: gereksiz dosyalar, README son hali, `requirements.txt` sabit sürümler | A |
-| [ ] Temiz bir ortamda baştan kurulum + tüm deneyleri çalıştırma testi | B |
+| [x] Temiz bir ortamda baştan kurulum + tüm deneyleri çalıştırma testi (8 Ara: yeni venv + pinned requirements, 87 test, yol ağı OSM'den yeniden indi (aynı 19 332 düğüm), `run_all --plot` özetleri birebir aynı, paper ve demo hatasız) | B |
 
 ---
 
