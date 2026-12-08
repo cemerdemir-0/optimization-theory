@@ -1,0 +1,8 @@
+os: macOS-26.6.2-arm64-arm-64bit-Mach-O
+cpu: Apple M2
+cores: 8
+memory: 16 GB
+python: 3.13.3
+pulp: 2.9.0 (CBC bundled)
+numpy: 2.5.5
+milp_time_limit_s: 300.0

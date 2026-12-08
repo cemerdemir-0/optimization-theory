@@ -1,0 +1,7 @@
+,runtime_s,runtime_s,lp_gap_pct,lp_gap_pct,n_continuous,n_continuous
+formulation,bigM,flow,bigM,flow,bigM,flow
+n_venues,,,,,,
+10,8.16,0.61,84.56,22.06,2731.0,1395.0
+15,24.14,0.73,66.59,9.79,6235.4,3152.2
+20,45.9,1.05,61.87,8.3,10883.4,5471.8
+30,190.36,2.13,62.36,11.48,25153.4,12732.0
