@@ -114,3 +114,26 @@ matplotlib, vector PDF for the paper, no tile download) and `plot_utilities` (U_
 Functions only return figure objects; experiments save them. Default tiles are OpenStreetMap: CartoDB tiles now
 require an API key. Legs are straight lines until `src/network.py` exists; real road geometry can then be passed via
 `paths=` without changing callers.
+
+## Real data
+
+**D16 · 2026-12-08 · OSM venues and road network: what is real, what is filled in, speed calibration** (Nisa + Claude)
+*Venues* (`src/osm_venues.py` → `data/processed/venues.csv`, committed so experiments need no network): 861 named
+OSM objects (340 restaurants, 340 cafes, 51 bars/pubs, 7 cinemas, 118 parks, 5 beaches). Unnamed objects dropped;
+same name + category within 100 m merged (node + building duplicates); chains with several branches are kept.
+The venue box is the study box extended south to 36.84 (the synthetic box cuts the coastline at 36.86 and left
+only 2 beaches); synthetic homes keep the original box, so Cem's generator output is byte-identical.
+**No bowling alley** is mapped in OSM anywhere in the Antalya area, so the category is absent with real data
+(limitation, not a bug). OSM has no price, rating or visit duration: these come from the same category defaults
+as the synthetic generator. `opening_hours` exists for only 168/861 (≈ 20 %) venues and is stored but not parsed;
+category default hours are used (limitation).
+*Road network* (`src/network.py`): OSM drive graph (19 332 nodes, 53 011 edges, largest strongly connected
+component), venues/homes snapped to the nearest node, Dijkstra (scipy) on edge travel time. Venue → venue times are
+directed; home ↔ venue is the mean of both directions (the model has one h_kv). Measured on 60 random venues:
+detour ratio road/straight-line distance median **1.26** (confirms the 1.3 of D10), but speed-limit based times
+imply a median **57 km/h**, unrealistic for evening city driving. All road times are therefore scaled by
+`ROAD_TIME_FACTOR = 1.9` so the median speed matches the 30 km/h of D10 (road types keep their relative speeds; the
+traffic profile still applies on top). After calibration road/straight-line time ratio median is 1.03.
+*Why:* keeps all results comparable with the synthetic setting while adding real geography (coast, one-way
+streets, arterials). The factor is a calibration assumption, reported as a limitation (no real traffic data).
+Overpass `/status` is often down even when queries work, so osmnx's rate-limit check is disabled.

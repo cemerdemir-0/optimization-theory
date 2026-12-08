@@ -10,12 +10,13 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
-> **Son durum (7 Aralık):** Faz 1–2 (model, üretici, MILP, LP, brute force) ve **Faz 3'ün çekirdeği bitti**:
-> `src/heuristics.py` içinde Greedy ve Simulated Annealing var, 65 test geçiyor. Ön sonuç (S=3, çatışmalı grup):
-> Greedy MILP optimumunun ortalama ~%23 gerisinde (< 0.01 sn); SA 10–100 mekanlı tüm denemelerde optimumu buldu
-> (~0.3 sn), MILP 100 mekanda 15–30 sn sürdü. Harita çizimi de hazır (`src/plotting.py`: interaktif
-> folium haritası + makale için statik matplotlib + kişi başı fayda grafiği). **Sıradaki:** OSM verisi + yol ağı,
-> sonra Faz 4 deneyleri. Açık kalanlar: OSM verisi ve yol ağı, related work, Overleaf şablonu.
+> **Son durum (8 Aralık sabah):** Faz 1–3 bitti. Kod: MILP (big-M + flow), LP, brute force, Greedy, Simulated
+> Annealing (`src/heuristics.py`), harita çizimi (`src/plotting.py`), **gerçek veri**: OSM'den 861 Antalya mekanı
+> (`data/processed/venues.csv`, `src/osm_venues.py`) ve yol ağı + Dijkstra (`src/network.py`, grafik `data/raw/`'a
+> ilk çalıştırmada iner). 86 test geçiyor. Ön sonuç (S=3, çatışmalı grup, 30 gerçek mekan + gerçek yol süreleri):
+> SA her örnekte MILP optimumunu buldu, Greedy %17–50 geride. SA kesin yöntem değil (küçük örneklerde 148/150).
+> **Sıradaki:** Faz 4 deneyleri (E1–E7). Açık kalanlar: related work, Overleaf şablonu, demo notebook.
+> Gerçek veri: `instance_from_venues(read_venues_csv(...), ...)` + `with_road_times(inst, load_network())`.
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
 > model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
@@ -40,8 +41,8 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | Görev | Kim | Branch |
 |---|---|---|
 | [x] Matematiksel formülasyon: kümeler, parametreler, karar değişkenleri, amaç, kısıtlar, problem sınıfı → `docs/model.md` | A | `docs/model-formulation` |
-| [ ] OSM'den Antalya mekanları (restoran, kafe, park, sinema, bowling…): kategori, iç/dış mekan, tahmini fiyat, açılış saatleri → `data/processed/venues.csv` | B | `feature/osm-data` |
-| [ ] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
+| [x] OSM'den Antalya mekanları (restoran, kafe, park, sinema, bowling…): kategori, iç/dış mekan, tahmini fiyat, açılış saatleri → `data/processed/venues.csv` | B | `feature/osm-data` |
+| [x] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
 | [x] Sentetik grup üretici: üye evleri, kategori tercihleri, bütçeler; grup tipleri: *uyumlu*, *çatışmalı*, *büyük* (`src/instances.py`) | A | `feature/instance-generator` |
 | [x] Hava senaryoları (saatlik *açık / yağmurlu / fırtına*) + trafik profili (saat bazlı yoğunluk katsayısı φ_t) | A | `feature/instance-generator` |
 | [ ] Related work için 6–8 makale (orienteering, TOPTW, group recommender, context-aware POI recommendation) → `docs/related_work.md` | B | `docs/related-work` |
