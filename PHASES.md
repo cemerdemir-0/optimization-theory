@@ -10,10 +10,17 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
-> **Son durum (2 Aralık akşamı):** Faz 1 (model + sentetik üretici) ve Faz 2'nin çoğu bitti: MILP iki formülasyonla
-> (big-M ve flow) çalışıyor, brute force ile doğrulandı, 21 test geçiyor. Flow formülasyonu 20 mekanda big-M'den
-> ~17 kat hızlı (LP gap %24 → %8). **Sıradaki:** Faz 3 (Greedy + Simulated Annealing). Açık kalanlar: OSM verisi
-> ve yol ağı (Nisa), haritada çizim (Nisa), related work (Nisa).
+> **Son durum (8 Aralık akşam):** Faz 1–4 bitti. Kod: MILP (big-M + flow), LP, brute force, Greedy, Simulated
+> Annealing (`src/heuristics.py`), harita çizimi (`src/plotting.py`), **gerçek veri**: OSM'den 861 Antalya mekanı
+> (`data/processed/venues.csv`) ve yol ağı + Dijkstra (`src/network.py`, grafik `data/raw/`'a ilk çalıştırmada iner).
+> **Deneyler E1–E7 bitti** (`experiments/`, sonuçlar `results/*.csv`, figürler `figures/*.pdf`; hepsi
+> `python -m experiments.run_all [--plot]`). Ana bulgular: MILP 100 mekana kadar optimal (~40 s), 150–200'de 300 s
+> sınırına takılıyor ve SA (0,4 s) ondan iyi; flow formülasyonu big-M'den 13–90× hızlı; SA 20k iterasyonda %90+
+> optimum, Greedy %30–40 geride; adaletin bedeli ort. %2,4; fırtına %40 fayda kaybı; trafiksiz yapılan plan yoğun
+> saatte 10'da 7 uygulanamaz; LP duali LP'yi iyi, MILP'i kötü tahmin ediyor; Δ=5 dk planı %1 iyileştiriyor, 11× yavaş.
+> **Sıradaki:** Faz 6 paper (Overleaf/IEEE şablonu, related work), graphical abstract, demo notebook.
+> Açık konu: CBC 2 kez zaman sınırından çok önce optimal olmayan çözümle durdu (tekrarlanamadı) → yeniden
+> çözme koruması var (D17).
 >
 > Hızlı başlangıç: `python -m pytest -q` (testler) · `python -m src.generator --help` (örnek üretici) ·
 > model: `docs/model.md` · kararlar ve nedenleri: `docs/decisions.md` · kod: `src/model_milp.py`, `src/solution.py`.
@@ -38,8 +45,8 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | Görev | Kim | Branch |
 |---|---|---|
 | [x] Matematiksel formülasyon: kümeler, parametreler, karar değişkenleri, amaç, kısıtlar, problem sınıfı → `docs/model.md` | A | `docs/model-formulation` |
-| [ ] OSM'den Antalya mekanları (restoran, kafe, park, sinema, bowling…): kategori, iç/dış mekan, tahmini fiyat, açılış saatleri → `data/processed/venues.csv` | B | `feature/osm-data` |
-| [ ] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
+| [x] OSM'den Antalya mekanları (restoran, kafe, park, sinema, bowling…): kategori, iç/dış mekan, tahmini fiyat, açılış saatleri → `data/processed/venues.csv` | B | `feature/osm-data` |
+| [x] Yol ağı + Dijkstra ile seyahat süresi matrisi (`src/network.py`). Yedek plan: kuş uçuşu × 1.3 | B | `feature/osm-data` |
 | [x] Sentetik grup üretici: üye evleri, kategori tercihleri, bütçeler; grup tipleri: *uyumlu*, *çatışmalı*, *büyük* (`src/instances.py`) | A | `feature/instance-generator` |
 | [x] Hava senaryoları (saatlik *açık / yağmurlu / fırtına*) + trafik profili (saat bazlı yoğunluk katsayısı φ_t) | A | `feature/instance-generator` |
 | [ ] Related work için 6–8 makale (orienteering, TOPTW, group recommender, context-aware POI recommendation) → `docs/related_work.md` | B | `docs/related-work` |
@@ -56,7 +63,7 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 | [x] Amaç varyantları: ortalama fayda, max-min (adalet), ağırlıklı karışım (λ) | A | `feature/milp-model` |
 | [x] LP gevşetmesi: üst sınır + kısıtların dual değerleri (shadow price) | A | `feature/milp-model` |
 | [x] Çözüm doğrulayıcı + brute force (küçük örneklerde MILP'i doğrular) (`src/solution.py`) | A | `feature/milp-model` |
-| [ ] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (Nisa; başlamazsa A) | `feature/plotting` |
+| [x] Çözümü haritada çizen fonksiyon (`src/plotting.py`, folium/matplotlib): evler, mekanlar (iç/dış farklı renk), seçilen rota, durak saatleri. Faz 5'teki demo bunu kullanacak (bkz. `docs/decisions.md` D12) | B (Nisa; başlamazsa A) | `feature/plotting` |
 
 **Bitti kriteri:** Küçük örnekte MILP optimum buluyor, doğrulayıcı "feasible" diyor. Yağmurlu senaryoda açık hava mekanı seçilmiyor.
 
@@ -66,10 +73,10 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 | Görev | Kim | Branch |
 |---|---|---|
-| [ ] Greedy baseline: her adımda en yüksek "fayda / ek süre" oranı | B | `feature/greedy` |
-| [ ] Simulated Annealing: komşuluk hamleleri (ekle, çıkar, değiştir, yer değiştir), soğutma takvimi, ceza fonksiyonu | A | `feature/simulated-annealing` |
+| [x] Greedy baseline: her adımda en yüksek "fayda / ek süre" oranı (`src/heuristics.py`, `rule="ratio"`/`"gain"`) | B | `feature/greedy` |
+| [x] Simulated Annealing: komşuluk hamleleri (ekle, çıkar, değiştir, yer değiştir, zaman kaydır), geometrik soğutma; ceza yerine uygunsuz komşu reddediliyor (bkz. D14) | A (Nisa yaptı) | `feature/simulated-annealing` |
 | [ ] (Opsiyonel) Genetik Algoritma | — | `feature/genetic-algorithm` |
-| [ ] Birim testler: heuristic çıktıları doğrulayıcıdan geçiyor (`tests/`) | B | `feature/tests` |
+| [x] Birim testler: heuristic çıktıları doğrulayıcıdan geçiyor (`tests/test_heuristics.py`) | B | `feature/greedy`, `feature/simulated-annealing` |
 
 **Bitti kriteri:** Aynı örnekte MILP, Greedy ve SA çalışıyor. SA sonucu MILP'e yakın (gap raporlanıyor).
 
@@ -81,13 +88,13 @@ Her deney `experiments/` altında ayrı bir script. Çıktılar `results/*.csv` 
 
 | # | Deney | Paper'daki soru | Kim |
 |---|---|---|---|
-| [ ] E1 | **Ölçeklenme:** durak sayısı S=1→4 (S=1 = basit sayım baseline), mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Neden optimizasyon gerekli? Exact yöntem nerede tıkanıyor? | A |
-| [ ] E2 | **Optimality gap:** SA ve Greedy'nin MILP'e (ve LP sınırına) uzaklığı, 10 seed | Heuristic ne kadar iyi? | A |
-| [ ] E3 | **Adalet Pareto eğrisi:** λ taranır, ortalama fayda vs en mutsuz üyenin faydası | Adaletin bedeli ne? | B |
-| [ ] E4 | **Bağlam etkisi:** hava (açık / yağmurlu / fırtına) ve trafik (sabit vs yoğun saat) senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
-| [ ] E5 | **Sensitivity:** zaman ve bütçe kısıtlarının shadow price'ı (LP) vs gerçek MILP değişimi | Kısıt gevşerse ne kazanılır? Dual integer problemde ne kadar güvenilir? | A |
-| [ ] E6 | **Grup tipleri:** uyumlu / çatışmalı / büyük grup | Sonuçlar tercih varsayımına ne kadar duyarlı? (robustness) | B |
-| [ ] E7 | **Zaman çözünürlüğü:** Δ = 5 / 10 / 15 / 30 dk; model boyutu, süre, çözüm kalitesi | Hassasiyet ile hesaplama maliyeti arasındaki denge | A |
+| [x] E1 | **Ölçeklenme:** durak sayısı S=1→4 (S=1 = basit sayım baseline), mekan sayısı 10→200, üye sayısı 3→12; MILP / Greedy / SA süre ve amaç değeri | Neden optimizasyon gerekli? Exact yöntem nerede tıkanıyor? | A |
+| [x] E2 | **Optimality gap:** SA ve Greedy'nin MILP'e (ve LP sınırına) uzaklığı, 10 seed | Heuristic ne kadar iyi? | A |
+| [x] E3 | **Adalet Pareto eğrisi:** λ taranır, ortalama fayda vs en mutsuz üyenin faydası | Adaletin bedeli ne? | B |
+| [x] E4 | **Bağlam etkisi:** hava (açık / yağmurlu / fırtına) ve trafik (sabit vs yoğun saat) senaryolarında plan ve fayda kaybı | Bağlam (context) planı nasıl değiştiriyor? | B |
+| [x] E5 | **Sensitivity:** bütçe kısıtının shadow price'ı (LP) vs gerçek MILP değişimi (zaman kısıtı yapılmadı, bkz. D17) | Kısıt gevşerse ne kazanılır? Dual integer problemde ne kadar güvenilir? | A |
+| [x] E6 | **Grup tipleri:** uyumlu / çatışmalı / büyük grup | Sonuçlar tercih varsayımına ne kadar duyarlı? (robustness) | B |
+| [x] E7 | **Zaman çözünürlüğü:** Δ = 5 / 10 / 15 / 30 dk; model boyutu, süre, çözüm kalitesi | Hassasiyet ile hesaplama maliyeti arasındaki denge | A |
 
 **Bitti kriteri:** Tüm figürler ve tablolar tek komutla yeniden üretilebiliyor.
 

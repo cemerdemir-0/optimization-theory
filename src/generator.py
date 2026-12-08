@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import math
+from dataclasses import replace
 
 import numpy as np
 
@@ -170,6 +171,54 @@ def generate_instance(n_venues: int = 20, n_members: int = 4, group_type: str = 
         home_travel_min=hv,
         meta=dict(generator="synthetic", seed=seed, group_type=group_type, weather=weather,
                   traffic=traffic, travel_model=f"haversine x {DETOUR_FACTOR} @ {SPEED_KMH} km/h"),
+    )
+
+
+def sample_venues(pool: list[Venue], n: int | None, rng: np.random.Generator) -> list[Venue]:
+    """n venues from a real venue pool (all if n is None), every category at least once if possible.
+
+    Ids are renumbered 0..n-1 because the model indexes venues by list position.
+    """
+    if n is None or n >= len(pool):
+        chosen = list(range(len(pool)))
+    else:
+        by_cat: dict[str, list[int]] = {}
+        for i, v in enumerate(pool):
+            by_cat.setdefault(v.category, []).append(i)
+        cats = sorted(by_cat)
+        first = [int(rng.choice(by_cat[c])) for c in rng.permutation(cats)][:n]
+        taken = set(first)
+        rest = [i for i in range(len(pool)) if i not in taken]
+        chosen = first + [int(i) for i in rng.choice(rest, size=n - len(first), replace=False)]
+        chosen.sort()
+    return [replace(pool[i], id=j) for j, i in enumerate(chosen)]
+
+
+def instance_from_venues(pool: list[Venue], n_venues: int | None = 20, n_members: int = 4,
+                         group_type: str = "harmonious", weather: str = "evening_rain",
+                         traffic: str = "rush_hour", seed: int = 42) -> Instance:
+    """Like :func:`generate_instance`, but with venues sampled from a real pool (e.g. OSM).
+
+    Members (homes, preferences, budgets) stay synthetic; travel times use the same straight-line
+    estimate until the road network (``src/network.py``) replaces the two matrices.
+    """
+    rng = np.random.default_rng(seed)
+    venues = sample_venues(pool, n_venues, rng)
+    members = generate_members(n_members, group_type, rng)
+    vv = [[travel_minutes(a.lat, a.lon, b.lat, b.lon) for b in venues] for a in venues]
+    hv = [[travel_minutes(m.lat, m.lon, v.lat, v.lon) for v in venues] for m in members]
+    return Instance(
+        venues=venues,
+        members=members,
+        horizon_start="18:00",
+        horizon_min=360,
+        weather_hourly=list(WEATHER_SCENARIOS[weather]),
+        traffic_halfhourly=list(TRAFFIC_PROFILES[traffic]),
+        venue_travel_min=vv,
+        home_travel_min=hv,
+        meta=dict(generator="osm_venues", seed=seed, group_type=group_type, weather=weather,
+                  traffic=traffic, n_pool=len(pool),
+                  travel_model=f"haversine x {DETOUR_FACTOR} @ {SPEED_KMH} km/h"),
     )
 
 

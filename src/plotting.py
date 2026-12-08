@@ -1,0 +1,206 @@
+"""Visualization of instances and itineraries.
+
+* :func:`route_map` - interactive folium (Leaflet / OpenStreetMap) map for notebooks and the live demo.
+* :func:`plot_route` - static matplotlib version of the same picture for paper figures.
+* :func:`plot_utilities` - net utility per member (who is happy, who is not).
+* :func:`itinerary_table` - the evening as rows (clock times, weather, travel), shared by all of the above.
+
+Functions only build and return figure objects; saving them is the caller's job
+(experiments write to ``figures/``, see CLAUDE.md).
+
+Travel legs are drawn as straight lines between coordinates. Once the road network exists
+(``src/network.py``), real shortest paths can be passed in via ``paths``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import folium
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.ticker import MaxNLocator
+
+from src.instance import Discretized, Instance
+from src.solution import Evaluation, Stop
+
+INDOOR_COLOR = "#2b6cb0"  # blue
+OUTDOOR_COLOR = "#2f855a"  # green
+ROUTE_COLOR = "#c53030"  # red: the group's shared route
+MEMBER_COLORS = ["#6b46c1", "#d69e2e", "#dd6b20", "#319795", "#b83280", "#4a5568",
+                 "#2c5282", "#9c4221", "#276749", "#744210", "#553c9a", "#97266d"]
+WEATHER_ICON = {"clear": "☀", "rain": "☂", "storm": "⛈"}
+
+LatLon = tuple[float, float]
+
+
+def member_color(k: int) -> str:
+    return MEMBER_COLORS[k % len(MEMBER_COLORS)]
+
+
+def itinerary_table(inst: Instance, D: Discretized, itinerary: list[Stop]) -> list[dict]:
+    """One row per stop: venue, category, start/end clock, weather during the visit, travel to it.
+
+    ``travel_in`` is the shared travel time (minutes) from the previous stop; for the first stop it
+    is the longest home -> venue trip of the group (the time when the last member arrives).
+    """
+    rows = []
+    for s, (v, t) in enumerate(itinerary):
+        venue = inst.venues[v]
+        end = t + int(D.dur[v])
+        if s == 0:
+            travel_in = int(D.h[t, :, v].max()) * D.delta
+        else:
+            u, t_u = itinerary[s - 1]
+            depart = t_u + int(D.dur[u])
+            travel_in = int(D.d[depart, u, v]) * D.delta
+        weather = sorted(set(D.weather[t:end]), key=["clear", "rain", "storm"].index)
+        rows.append(dict(stop=s + 1, venue=v, name=venue.name, category=str(venue.category),
+                         outdoor=venue.outdoor, price=venue.price,
+                         start=D.slot_clock(t, inst.horizon_start),
+                         end=D.slot_clock(end, inst.horizon_start),
+                         weather=weather, travel_in_min=travel_in))
+    return rows
+
+
+def _legs(inst: Instance, itinerary: list[Stop]) -> tuple[list[tuple[LatLon, LatLon]], dict[int, list]]:
+    """Shared venue -> venue legs and, per member, the home -> first and last -> home legs."""
+    pts = [(inst.venues[v].lat, inst.venues[v].lon) for v, _ in itinerary]
+    shared = list(zip(pts[:-1], pts[1:]))
+    personal = {}
+    for k, m in enumerate(inst.members):
+        home = (m.lat, m.lon)
+        personal[k] = [(home, pts[0]), (pts[-1], home)] if pts else []
+    return shared, personal
+
+
+def route_map(inst: Instance, D: Discretized, itinerary: list[Stop],
+              evaluation: Evaluation | None = None, show_all_venues: bool = True,
+              paths: dict[tuple[int, int], Sequence[LatLon]] | None = None,
+              tiles: str = "OpenStreetMap") -> folium.Map:
+    """Interactive map: homes, venues (indoor blue / outdoor green), the chosen route with stop times.
+
+    paths: optional real road geometry per shared leg, keyed by (u, v) venue indices; straight
+    lines are used where it is missing.
+    """
+    lats = [v.lat for v in inst.venues] + [m.lat for m in inst.members]
+    lons = [v.lon for v in inst.venues] + [m.lon for m in inst.members]
+    fmap = folium.Map(tiles=tiles, control_scale=True)
+    fmap.fit_bounds([[min(lats), min(lons)], [max(lats), max(lons)]], padding=(20, 20))
+
+    chosen = {v for v, _ in itinerary}
+    if show_all_venues:
+        layer = folium.FeatureGroup(name="Candidate venues")
+        for j, v in enumerate(inst.venues):
+            if j in chosen:
+                continue
+            color = OUTDOOR_COLOR if v.outdoor else INDOOR_COLOR
+            folium.CircleMarker(
+                (v.lat, v.lon), radius=4, color=color, fill=True, fill_opacity=0.5, weight=1,
+                tooltip=f"{v.name} ({v.category}, {'outdoor' if v.outdoor else 'indoor'}, {v.price:.0f} TL)",
+            ).add_to(layer)
+        layer.add_to(fmap)
+
+    # personal legs (dashed, member color) and homes
+    shared, personal = _legs(inst, itinerary)
+    homes = folium.FeatureGroup(name="Members")
+    for k, m in enumerate(inst.members):
+        color = member_color(k)
+        for a, b in personal[k]:
+            folium.PolyLine([a, b], color=color, weight=2, opacity=0.7, dash_array="6 6").add_to(homes)
+        label = m.name
+        if evaluation is not None and evaluation.utilities is not None:
+            label += f" · utility {evaluation.utilities[k]:.2f}"
+        label += f" · budget {m.budget:.0f} TL"
+        folium.Marker((m.lat, m.lon), tooltip=label,
+                      icon=folium.Icon(color="lightgray", icon_color=color, icon="home", prefix="fa")
+                      ).add_to(homes)
+    homes.add_to(fmap)
+
+    # shared route (solid) and numbered stops
+    route = folium.FeatureGroup(name="Itinerary")
+    for s, (a, b) in enumerate(shared):
+        key = (itinerary[s][0], itinerary[s + 1][0])
+        line = list(paths[key]) if paths and key in paths else [a, b]
+        folium.PolyLine(line, color=ROUTE_COLOR, weight=5, opacity=0.9).add_to(route)
+    for row in itinerary_table(inst, D, itinerary):
+        v = inst.venues[row["venue"]]
+        color = OUTDOOR_COLOR if v.outdoor else INDOOR_COLOR
+        weather = " ".join(WEATHER_ICON[w] for w in row["weather"])
+        html = (f"<b>{row['stop']}. {v.name}</b><br>{row['start']}–{row['end']} {weather}<br>"
+                f"{v.category}, {'outdoor' if v.outdoor else 'indoor'}, {v.price:.0f} TL/person")
+        icon = folium.DivIcon(html=(
+            f'<div style="background:{color};color:white;border:2px solid {ROUTE_COLOR};'
+            f'border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;'
+            f'font-weight:bold;font-size:13px;margin:-13px 0 0 -13px">{row["stop"]}</div>'))
+        folium.Marker((v.lat, v.lon), icon=icon, tooltip=folium.Tooltip(html),
+                      popup=folium.Popup(html, max_width=250)).add_to(route)
+    route.add_to(fmap)
+
+    folium.LayerControl(collapsed=True).add_to(fmap)
+    return fmap
+
+
+def plot_route(inst: Instance, D: Discretized, itinerary: list[Stop], ax: plt.Axes | None = None,
+               title: str | None = None, show_all_venues: bool = True) -> plt.Axes:
+    """Static version of :func:`route_map` for the paper (longitude/latitude axes, no tiles)."""
+    if ax is None:
+        _, ax = plt.subplots(figsize=(6.5, 3.6))
+    chosen = {v for v, _ in itinerary}
+    if show_all_venues:
+        for outdoor, color, label in ((False, INDOOR_COLOR, "indoor venue"), (True, OUTDOOR_COLOR, "outdoor venue")):
+            pts = [(v.lon, v.lat) for j, v in enumerate(inst.venues) if v.outdoor == outdoor and j not in chosen]
+            if pts:
+                xs, ys = zip(*pts)
+                ax.scatter(xs, ys, s=12, c=color, alpha=0.35, label=label, zorder=1)
+
+    shared, personal = _legs(inst, itinerary)
+    for k, m in enumerate(inst.members):
+        color = member_color(k)
+        for (a, b) in personal[k]:
+            ax.plot([a[1], b[1]], [a[0], b[0]], ls="--", lw=1, color=color, alpha=0.7, zorder=2)
+        ax.scatter(m.lon, m.lat, marker="^", s=60, c=color, edgecolors="black", linewidths=0.5,
+                   label=m.name, zorder=4)
+    for a, b in shared:
+        ax.annotate("", xy=(b[1], b[0]), xytext=(a[1], a[0]), zorder=3,
+                    arrowprops=dict(arrowstyle="-|>", color=ROUTE_COLOR, lw=2.2))
+    for row in itinerary_table(inst, D, itinerary):
+        v = inst.venues[row["venue"]]
+        ax.scatter(v.lon, v.lat, s=260, c=OUTDOOR_COLOR if v.outdoor else INDOOR_COLOR,
+                   edgecolors=ROUTE_COLOR, linewidths=2, zorder=5)
+        ax.text(v.lon, v.lat, str(row["stop"]), color="white", ha="center", va="center",
+                fontsize=9, fontweight="bold", zorder=6)
+        ax.annotate(f"{v.category} {row['start']}–{row['end']}", (v.lon, v.lat), xytext=(9, 7),
+                    textcoords="offset points", fontsize=7, zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
+
+    ax.xaxis.set_major_locator(MaxNLocator(4))
+    ax.yaxis.set_major_locator(MaxNLocator(4))
+    ax.tick_params(labelsize=7)
+    ax.set_xlabel("longitude")
+    ax.set_ylabel("latitude")
+    ax.set_aspect(1 / np.cos(np.radians(np.mean([v.lat for v in inst.venues]))))
+    ax.legend(fontsize=6, loc="best", framealpha=0.8)
+    if title:
+        ax.set_title(title, fontsize=10)
+    return ax
+
+
+def plot_utilities(evaluation: Evaluation, member_names: Sequence[str] | None = None,
+                   ax: plt.Axes | None = None, title: str | None = None) -> plt.Axes:
+    """Bar chart of the net utility U_k per member; the dashed line marks the least happy member."""
+    if evaluation.utilities is None:
+        raise ValueError("evaluation has no utilities (infeasible itinerary?)")
+    U = np.asarray(evaluation.utilities)
+    names = list(member_names) if member_names is not None else [f"member {k}" for k in range(len(U))]
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4, 2.8))
+    ax.bar(names, U, color=[member_color(k) for k in range(len(U))])
+    ax.axhline(U.min(), ls="--", lw=1, color="black", label=f"min {U.min():.2f}")
+    ax.axhline(U.mean(), ls=":", lw=1, color="gray", label=f"mean {U.mean():.2f}")
+    ax.set_ylabel("net utility $U_k$")
+    ax.tick_params(axis="x", labelrotation=30, labelsize=7)
+    ax.legend(fontsize=7)
+    if title:
+        ax.set_title(title, fontsize=10)
+    return ax
