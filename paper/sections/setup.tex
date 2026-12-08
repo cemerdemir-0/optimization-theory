@@ -1,0 +1,58 @@
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Data}
+\emph{Venues.} We downloaded all named restaurants, cafes, bars and pubs, cinemas, bowling alleys, parks and
+beaches in central Antalya, Turkey (latitude 36.84--36.93, longitude 30.60--30.80) from OpenStreetMap through the
+Overpass API with OSMnx~\cite{boeing2017}. After removing unnamed objects and merging duplicates (same name and
+category within 100~m) 861 venues remain: 340 restaurants, 340 cafes, 51 bars, 7 cinemas, 118 parks and 5 beaches.
+No bowling alley is mapped in the area. OpenStreetMap provides name, category and location; price, visit duration,
+opening hours and quality are not available for most venues (opening hours are tagged for 20\,\% of them).
+Visit duration and opening hours are set to category defaults, and price and quality are drawn from category ranges
+with a fixed seed. Outdoor venues (parks, beaches) close at 22:00.
+
+\emph{Road network.} Travel times are shortest paths (Dijkstra) on the OpenStreetMap drive network of the same area
+(19\,332 nodes, 53\,011 directed edges, largest strongly connected component). Venues and homes are snapped to the
+nearest node; venue-to-venue times are directed (one-way streets). Edge times derived from speed limits imply an
+unrealistic median speed of 57~km/h for evening city driving, so all times are scaled by a factor of 1.9 to a
+median of 30~km/h; the relative speed of road types is kept. A fixed overhead of 3~min (parking, walking) is added
+to every trip.
+
+\emph{Groups and context.} Member homes are drawn uniformly in the central part of the study area (latitude 36.86--36.93) and budgets from a log-normal
+distribution (median 700~TL, at least 200~TL). Category preferences $r_{kc}$ follow three group types:
+\emph{harmonious} (small noise around a common taste), \emph{conflicting} (two camps with opposite tastes) and
+\emph{random}. Weather scenarios are \emph{clear}, \emph{evening rain} (20:00--22:00), \emph{storm} (19:00--21:00,
+then rain until 23:00) and \emph{all rain}. The traffic profile is $\varphi_t=1.5$ for departures 18:00--19:30, 1.2
+until 21:00 and 1.0 afterwards (\emph{rush hour}), or constant 1.0 (\emph{none}); in storm slots it is multiplied by
+1.2. Each instance samples $|V|$ venues
+from the pool (every category at least once) and generates the group from a seed.
+
+\subsection{Parameters}
+Unless stated otherwise: $|V|=30$, $|K|=4$, $S=3$, conflicting group, evening rain, rush hour, $\Delta=15$~min,
+$\alpha=0.5$ and $\beta=0.25$ utility per slot, $\lambda=0.5$. Simulated annealing runs 20\,000 iterations with
+geometric cooling from temperature 2.0 to 0.01, starting from the greedy solution. In the experiment on the slot
+length, $\alpha$ and $\beta$ are scaled by $\Delta/15$ so that the penalty per minute stays the same.
+
+\subsection{Methods compared}
+\emph{MILP}: flow formulation solved by branch and bound (CBC~\cite{cbc} via PuLP 2.9) with a time limit of
+300~s; runs that reach the limit are reported as not proven optimal. \emph{LP}: its linear relaxation, which gives an
+upper bound and dual values. \emph{Greedy} and \emph{SA}: the heuristics of Section~\ref{sec:method}.
+\emph{Enumeration}: the exact $S=1$ baseline. The objective of every method is recomputed by one independent
+evaluator that also checks all constraints, so all methods are compared on the same scale. The MILP was validated
+against brute-force enumeration on small instances.
+
+\subsection{Experiments}
+\begin{itemize}
+\item[E1] Scalability: $|V|\in\{10,20,30,50,100,150,200\}$, $S\in\{1,2,3,4\}$, $|K|\in\{3,6,9,12\}$, and big-$M$
+versus flow formulation for $|V|\in\{10,15,20,30\}$ (5 seeds each).
+\item[E2] Optimality gap of greedy and SA (500 to 50\,000 iterations, 5 SA seeds) for $|V|\in\{20,50,100\}$, 10 seeds.
+\item[E3] Price of fairness: $\lambda\in\{0,0.1,\dots,1\}$ for conflicting and harmonious groups, 10 seeds.
+\item[E4] Context: 4 weather scenarios $\times$ 2 traffic profiles, 10 seeds.
+\item[E5] Sensitivity: budget of the poorest member from 150 to 1000~TL in steps of 50~TL, 10 seeds.
+\item[E6] Group types: harmonious, conflicting, random with $|K|\in\{4,8\}$, 10 seeds.
+\item[E7] Slot length $\Delta\in\{5,10,15,30\}$~min, 5 seeds; every plan is re-scored at 5-min resolution.
+\end{itemize}
+
+\subsection{Hardware and software}
+All runs were executed sequentially on an Apple M2 (8 cores, 16~GB RAM, macOS 26) with Python 3.13, PuLP 2.9 and its
+bundled CBC solver. Code, data and the scripts that produce every figure and table are available in the project
+repository.\footnote{\url{https://github.com/cemerdemir-0/optimization-theory}}

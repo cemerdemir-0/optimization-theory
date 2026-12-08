@@ -1,0 +1,39 @@
+\section{Introduction}\label{sec:intro}
+
+Planning an evening out with friends looks simple but quickly becomes a hard combinatorial decision. The group has to
+agree on several places (for example dinner, then an activity, then a cafe) and on the times to be there. Each
+member has different tastes, a different budget and lives somewhere else in the city, venues have opening hours,
+outdoor places are useless when it rains, and the same trip takes longer during the evening rush hour. A plan that
+is best on average may leave one member unhappy, and a plan made without looking at the forecast may simply be
+impossible to carry out. Fig.~\ref{fig:example} shows an example: when rain is forecast for 20:00--22:00, the
+optimal plan for a group in Antalya moves its park visit before the rain.
+
+In this paper we treat the problem as an optimization problem. We formulate context-aware group itinerary planning
+as a time-indexed mixed-integer linear program (MILP) that selects up to $S$ venues, their order and their start
+times. The objective combines the average utility of the members with the utility of the least happy member, so that
+efficiency and fairness can be traded off with one parameter. Hourly weather, opening hours and the arrival of all
+members are enforced by restricting the admissible start times, and travel times depend on the departure time. The
+problem contains the orienteering problem with time windows as a special case and is NP-hard.
+
+The structure of the problem guides the choice of methods. Because only a few stops are chosen, a well-formulated
+MILP can be solved to proven optimality by branch and bound for realistic instance sizes; its LP relaxation provides
+bounds and shadow prices for a sensitivity analysis; and for large instances, where branch and bound becomes slow, a
+simulated annealing heuristic operates directly on short sequences of (venue, start time) pairs and evaluates time
+feasibility exactly. A greedy heuristic and the exact single-stop enumeration serve as baselines.
+
+Our contributions are:
+\begin{itemize}
+\item a time-indexed MILP for group itinerary planning with per-member travel, a max-min fairness term, hourly
+weather and time-dependent traffic, together with a flow formulation whose LP relaxation is much tighter than the
+big-$M$ formulation;
+\item a simulated annealing method whose encoding keeps every solution time feasible, and a constructive greedy
+baseline;
+\item an evaluation on 861 real venues in Antalya, Turkey, from OpenStreetMap with shortest-path travel times on the
+real road network, covering scalability, optimality gaps, the price of fairness, the effect of weather and traffic,
+the reliability of LP shadow prices and the choice of the time resolution.
+\end{itemize}
+All code and data are publicly available and every figure and table can be reproduced by one command.
+
+Section~\ref{sec:related} reviews related work, Section~\ref{sec:formulation} presents the model and
+Section~\ref{sec:method} the solution methods. Sections~\ref{sec:setup} and~\ref{sec:results} describe the
+experiments and their results, and Section~\ref{sec:conclusion} concludes with the limitations of this study.

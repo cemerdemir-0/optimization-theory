@@ -170,7 +170,9 @@ def plot_route(inst: Instance, D: Discretized, itinerary: list[Stop], ax: plt.Ax
                    edgecolors=ROUTE_COLOR, linewidths=2, zorder=5)
         ax.text(v.lon, v.lat, str(row["stop"]), color="white", ha="center", va="center",
                 fontsize=9, fontweight="bold", zorder=6)
-        ax.annotate(f"{v.category} {row['start']}–{row['end']}", (v.lon, v.lat), xytext=(9, 7),
+        # alternate label above/below so labels of nearby stops do not overlap
+        ax.annotate(f"{v.category} {row['start']}–{row['end']}", (v.lon, v.lat),
+                    xytext=(9, 7 if row["stop"] % 2 else -14),
                     textcoords="offset points", fontsize=7, zorder=6,
                     bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
 

@@ -15,7 +15,7 @@ import importlib
 import sys
 
 EXPERIMENTS = ["e1_scalability", "e2_optimality_gap", "e3_fairness", "e4_context", "e5_sensitivity",
-               "e6_group_types", "e7_time_resolution"]
+               "e6_group_types", "e7_time_resolution", "example_plan"]
 
 
 def main() -> None:
@@ -25,7 +25,10 @@ def main() -> None:
     for name in EXPERIMENTS:
         print(f"=== {name}", flush=True)
         module = importlib.import_module(f"experiments.{name}")
-        sys.argv = [name] + (["--plot"] if args.plot else [])
+        if name == "example_plan" and args.plot:
+            sys.argv = [name]  # solves two small MILPs (seconds), no --plot mode
+        else:
+            sys.argv = [name] + (["--plot"] if args.plot else [])
         module.main()
 
 

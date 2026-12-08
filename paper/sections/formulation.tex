@@ -1,0 +1,92 @@
+\section{Problem Formulation}\label{sec:formulation}
+
+\subsection{Problem statement}
+A group of friends $K$ plans an evening of at most $S$ consecutive stops chosen from a set of candidate venues $V$.
+Each member travels individually from home to the first stop and back home from the last stop; between stops the
+group travels together. Every venue $v$ has a category $c(v)\in C$, a price per person $\pi_v$, opening hours, a
+visit duration and an indoor/outdoor flag. The context of the evening consists of an hourly weather forecast
+(outdoor venues cannot be visited in rainy or stormy slots) and time-dependent traffic. We decide which venues are
+visited, in which order and at which start times, so that the group is happy on average (efficiency) and no member
+is very unhappy (fairness), within each member's money budget.
+
+\subsection{Time discretization and parameters}
+The horizon 18:00--24:00 is divided into slots $t\in T=\{0,\dots,|T|-1\}$ of length $\Delta$ (default
+$\Delta=15$~min, $|T|=24$). The utility of member $k$ for venue $v$ is $p_{kv}=10\,r_{k,c(v)}\,q_v$, where
+$r_{kc}\in[0,1]$ is the member's preference for category $c$ and $q_v\in[0,1]$ the venue quality. $\delta_v$ is the
+visit duration in slots and $B_k$ the budget of member $k$. Free-flow travel times $d^0_{uv}$ (venue to venue) and
+$h^0_{kv}$ (home of $k$ to venue) come from shortest paths on the road graph (Section~\ref{sec:setup}). Traffic is
+modelled by a congestion factor $\varphi_t\ge1$ of the departure slot, so the travel times in slots are
+\begin{equation}
+d_{uv}(t)=\left\lceil \varphi_t\, d^0_{uv}/\Delta \right\rceil, \qquad h_{kv}(t)=\left\lceil \varphi_t\, h^0_{kv}/\Delta \right\rceil.
+\end{equation}
+Travel times are then made FIFO (leaving later never means arriving earlier): if a later departure would arrive
+earlier, the traveller waits, i.e.\ $d_{uv}(t)$ is replaced by $\min_{t'\ge t}\,(t'+d_{uv}(t'))-t$, and likewise
+for $h_{kv}$.
+
+\subsection{Admissible start slots}
+A visit of $v$ that starts in slot $t$ occupies slots $t,\dots,t+\delta_v-1$. The start is admissible if the visit
+ends within the horizon, $v$ is open in all these slots and, for an outdoor venue, the weather is clear in all of
+them; $A_v$ denotes this set. At the first stop every member must also be able to arrive in time, so
+$A_{1v}=\{t\in A_v: t\ge \max_k h_{kv}(0)\}$ and $A_{sv}=A_v$ for $s\ge2$. Weather, opening hours and arrival are
+thus hard constraints enforced by \emph{variable elimination}: variables for inadmissible slots are never created,
+which keeps the model small and its LP relaxation tighter.
+
+\subsection{Decision variables}
+The binary $x_{svt}=1$ if stop $s$ is venue $v$ starting in slot $t\in A_{sv}$. We write
+$y_{sv}=\sum_t x_{svt}$ (stop $s$ is $v$), $a_s=\sum_v y_{sv}$ (stop $s$ is used) and
+$\tau_s=\sum_{v,t} t\,x_{svt}$ (its start slot). Continuous arc variables $z_{sutv}\in[0,1]$ indicate that stop $s$
+is $u$ starting at $t$ and stop $s+1$ is $v$; the departure slot $t+\delta_u$ is part of the index because the
+travel time depends on it. $\ell_{svt}\in[0,1]$ marks the last stop, $U_k$ is the net utility of member $k$ and
+$\eta$ the utility of the least happy member.
+
+\subsection{Objective}
+\begin{equation}\label{eq:objective}
+\max\;\; \lambda\,\frac{1}{|K|}\sum_{k\in K}U_k + (1-\lambda)\,\eta, \qquad \eta\le U_k\quad \forall k.
+\end{equation}
+$\lambda=1$ is the utilitarian (average) aggregation and $\lambda=0$ the egalitarian ``least misery'' aggregation of
+group recommender systems. The net utility of a member is enjoyment minus travel and idle time:
+\begin{multline}\label{eq:utility}
+U_k=\sum_{s,v}p_{kv}\,y_{sv}-\alpha\Big(\sum_{v,t}h_{kv}(t)\,x_{1vt}+\sum_{s,v,t}h_{kv}(t+\delta_v)\,\ell_{svt}\\
++\sum_{s<S}\sum_{u,t,v}d_{uv}(t+\delta_u)\,z_{sutv}\Big)-\beta\, I,
+\end{multline}
+where the first leg uses the congestion of the arrival slot $t$ (members arrive just in time) and the return
+leg that of the departure slot $t+\delta_v$. $I$ is the idle time of the group (span of the evening minus visit and shared travel time), which is linear in
+$x$, $y$, $z$ and $\ell$. Home legs differ per member, so a member who lives far from the chosen area loses utility;
+this makes the fairness term meaningful beyond preferences. We require $0\le\beta\le\alpha$.
+
+\subsection{Constraints}
+\begin{align}
+&a_s\le1,\quad a_{s+1}\le a_s,\quad a_1=1 && \forall s \label{c:structure}\\
+&\textstyle\sum_s y_{sv}\le1,\quad \sum_s\sum_{v:c(v)=c} y_{sv}\le1 && \forall v,c \label{c:diversity}\\
+&\textstyle\sum_v z_{sutv}\le x_{sut} && \forall s<S,u,t \label{c:out}\\
+&\textstyle\sum_{u,t} z_{sutv}=y_{s+1,v} && \forall s<S,v \label{c:in}\\
+&x_{s+1,v,t'}\le\textstyle\sum_{(u,t):\,\mathrm{arr}(u,t,v)\le t'} z_{sutv} && \forall s<S,v,t' \label{c:time}\\
+&\ell_{svt}\ge x_{svt}-\textstyle\sum_{v'}z_{svtv'},\quad \ell_{Svt}\ge x_{Svt} && \forall s,v,t \label{c:last}\\
+&\textstyle\sum_{s,v}\pi_v\,y_{sv}\le B_k && \forall k \label{c:budget}
+\end{align}
+with $\mathrm{arr}(u,t,v)=t+\delta_u+d_{uv}(t+\delta_u)$. Constraints~\eqref{c:structure} fill stops in order,
+\eqref{c:diversity} forbid repeated venues and categories, \eqref{c:out}--\eqref{c:in} link consecutive stops by
+exactly one arc, \eqref{c:time} lets a stop start only after the group has arrived, \eqref{c:last} identifies the
+last stop and \eqref{c:budget} is the budget. Arcs that cannot arrive before the last admissible slot are not
+created. For integer $x$, constraints \eqref{c:out}--\eqref{c:in} force $z$ to equal the product of the two binaries
+it links, and $\ell$ enters the objective only as a cost (this needs $\beta\le\alpha$), so every optimal solution
+sets it to its lower bound; neither needs to be integer.
+
+We call \eqref{c:out}--\eqref{c:last} the \emph{flow formulation}. The textbook alternative links stops by
+$z_{sutv}\ge x_{sut}+y_{s+1,v}-1$ and a big-$M$ time constraint
+$\tau_{s+1}\ge\tau_s+\sum_v\delta_v y_{sv}+\sum d_{uv}(t+\delta_u)z_{sutv}-M(1-a_{s+1})$. Both have the same integer
+solutions, but in a fractional solution the big-$M$ version can set $z=0$ and switch the time constraint off, so its
+LP relaxation is much weaker (Section~\ref{sec:results}).
+
+\subsection{Problem class}
+The model is a mixed-integer linear program with $|x|\le S|V||T|$ binaries and $O(S|V|^2|T|)$ continuous arc
+variables. With one member, $\lambda=1$, $\alpha=\beta=0$, no budget, every venue in its own category, clear
+weather and constant traffic it reduces to a time-indexed orienteering problem with time windows (OPTW) whose route
+starts at the member's home and may end at any venue; with traffic it is a time-dependent OPTW. As for the classical
+orienteering problem~\cite{golden1987}, its decision version contains the Hamiltonian path problem (all utilities 1,
+visits of one slot, travel of one slot from home and along the edges of the graph and two slots otherwise,
+horizon $2|V|$ slots),
+so the problem is NP-hard when $S$ is part of the input. For a fixed
+small $S$ enumeration is polynomial, $O((|V||T|)^S)$, but already $|V|=200$, $S=4$ gives about $5\cdot10^{14}$
+candidate itineraries. With $S=1$ there is no coupling and the best (venue, start) pair is found by enumeration in
+$O(|K||V||T|)$; it serves as a baseline.

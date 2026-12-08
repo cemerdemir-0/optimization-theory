@@ -1,0 +1,39 @@
+% IEEE conference paper, CSE 413 term project. Build: cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{../figures/}}
+% allow more and larger floats per page so figures stay close to their text
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{dbltopnumber}{2}
+
+\begin{document}
+
+\title{Context-Aware Group Evening Itinerary Planning:\\ A Time-Indexed MILP and Simulated Annealing on Real Urban Data}
+
+\author{\IEEEauthorblockN{Cem Erdemir and Nisanur UYSAL}
+\IEEEauthorblockA{Department of Computer Engineering, Akdeniz University, Antalya, Turkey}}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/formulation}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/conclusion}
+\input{sections/ai_usage}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

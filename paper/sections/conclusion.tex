@@ -1,0 +1,25 @@
+\section{Conclusion and Limitations}\label{sec:conclusion}
+
+We modelled context-aware group evening planning as a time-indexed MILP and solved it with branch and bound, its LP
+relaxation, a greedy heuristic and simulated annealing on real data from Antalya. Three findings stand out. First,
+the formulation decides whether the exact approach is practical: the flow formulation is up to 90 times faster than
+the big-$M$ formulation and proves optimality within about 40~s for 100 candidate venues. From 150 venues on, branch
+and bound often does not finish within 300~s, while simulated annealing finds plans that are as good or better in
+less than half a second and reaches the proven optimum in 80--100\,\% of the runs, depending on the setting. Second, fairness
+is cheap: in conflicting groups, protecting the least happy member costs on average 2.4\,\% of the mean utility. Third, the context matters
+for feasibility, not only for quality: a plan made for clear weather and empty roads cannot be carried out in most
+rainy or rush-hour scenarios.
+
+The study has several limitations. Member preferences, budgets and homes are synthetic, and venue prices, ratings,
+visit durations and most opening hours are category defaults or random draws because OpenStreetMap does not
+provide them; real
+preference and rating data could change the absolute numbers. Traffic is a fixed time-of-day profile and the road
+travel times are calibrated with a single factor, not measured. Weather is treated as a certain forecast; plans can
+still fail if the forecast is wrong, which calls for robust or re-planning approaches. Simulated annealing has no
+optimality guarantee and became less reliable for large groups (a mean gap of 5.7\,\% with 12 members). LP shadow
+prices described the relaxation well but predicted the integer optimum poorly, so sensitivity statements for the
+integer problem need re-optimization. Finally, the results were obtained with one solver (CBC) on one machine, and
+CBC occasionally stopped early without reaching its time limit; such runs were detected and re-solved.
+
+Future work includes real rating and price data, a stochastic weather model with re-planning during the evening,
+and stronger exact methods (valid inequalities or decomposition) for instances with several hundred venues.
