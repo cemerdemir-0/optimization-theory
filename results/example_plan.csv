@@ -1,0 +1,7 @@
+weather,stop,venue,name,category,outdoor,price,start,end,travel_in_min
+['clear'],1,17,Alaz Ocakbaşı,restaurant,False,460.0,19:00,20:30,60
+['clear'],2,13,Kıldıranlar Parkı,park,True,0.0,20:45,21:45,15
+['clear'],3,0,Asi Bar,bar,False,290.0,22:15,23:45,30
+['clear'],1,13,Kıldıranlar Parkı,park,True,0.0,19:00,20:00,60
+['rain'],2,17,Alaz Ocakbaşı,restaurant,False,460.0,20:15,21:45,15
+['clear'],3,0,Asi Bar,bar,False,290.0,22:15,23:45,30

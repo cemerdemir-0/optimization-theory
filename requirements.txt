@@ -1,11 +1,13 @@
-numpy>=1.26
-pandas>=2.1
-scipy>=1.11
+# Exact versions used for all results in the paper (Python 3.13.3, macOS arm64; see results/environment.txt).
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
 pulp==2.9.0          # 3.x+ no longer bundles CBC and 4.x changed the API
-highspy>=1.7          # HiGHS: backup MILP/LP solver
-networkx>=3.2
-osmnx>=1.9
-matplotlib>=3.8
-folium>=0.15
-jupyter>=1.0
-pytest>=8.0
+highspy==1.16.1      # HiGHS: backup MILP/LP solver
+networkx==3.7
+osmnx==2.2.0         # also installs geopandas/shapely for the OSM download
+matplotlib==3.11.2
+folium==1.0.0
+jupyter==1.1.1
+ipywidgets==8.1.9    # demo notebook controls
+pytest==9.2.0

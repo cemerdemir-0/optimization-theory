@@ -1,0 +1,33 @@
+\section{Related Work}\label{sec:related}
+
+\emph{Orienteering problems.} Selecting a subset of locations to visit within a time limit so that the collected
+score is maximal is the orienteering problem (OP), introduced and shown to be NP-hard by Golden et
+al.~\cite{golden1987}. Surveys by Vansteenwegen et al.~\cite{vansteenwegen2011survey} and Gunawan et
+al.~\cite{gunawan2016} cover its many variants. Closest to our setting are the OP with time windows, where every
+location can only be visited during given hours, and the time-dependent OP, where travel times depend on the
+departure time. Because exact methods scale poorly on these variants, much of the work proposes metaheuristics,
+e.g.\ iterated local search for the team OP with time windows~\cite{vansteenwegen2009ils} and an
+ant colony system with time-dependent local search that reaches gaps of about 1.4\,\% on 100-node
+instances~\cite{verbeeck2014}.
+
+\emph{Tourist trip design.} The tourist trip design problem applies OP models to personalised sightseeing
+tours~\cite{gavalas2014}: points of interest have scores derived from a single traveller's preferences, opening hours
+and visit durations. Most of these models plan for one person or for a group with one shared score and do not
+consider the weather, whereas we plan for a group with different preferences and homes, and let hourly weather decide which
+venues are feasible.
+
+\emph{Group and context-aware recommendation.} Group recommender systems aggregate individual preferences into a
+group decision; common strategies are the average (utilitarian) and least misery (egalitarian)
+aggregation~\cite{masthoff2011}. Context-aware recommender systems include information such as time, weather or
+location in the recommendation~\cite{adomavicius2011}. These systems usually rank single items, while our model
+recommends a whole sequence of visits and handles the context as hard constraints. The trade-off between
+efficiency and fairness has been quantified as the \emph{price of fairness}~\cite{bertsimas2011}; we measure it
+empirically for our objective, which interpolates between average and least misery with the weight $\lambda$.
+
+\emph{Formulations and methods.} Our model uses time-indexed variables, which are known to yield strong LP relaxations
+at the cost of large models, as in machine scheduling~\cite{sousa1992}. For larger instances we use simulated
+annealing~\cite{kirkpatrick1983}, which needs only a cheap evaluation of neighbouring solutions. In contrast to the
+works above, we combine (i)~a group with per-member travel and a max-min fairness term, (ii)~hourly weather and
+time-dependent traffic in a single time-indexed MILP, and (iii)~an evaluation on real venues and road travel times,
+including a comparison of a weak and a strong formulation and of LP shadow prices with the true integer
+sensitivity.

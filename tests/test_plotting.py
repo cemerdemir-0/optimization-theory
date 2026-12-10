@@ -52,3 +52,25 @@ def test_static_plots_draw(solved):
 def test_plot_utilities_rejects_infeasible():
     with pytest.raises(ValueError):
         plot_utilities(Evaluation(False))
+
+
+def test_member_positions_follow_the_plan():
+    from src.plotting import member_positions, timeline_map
+
+    inst = generate_instance(12, 3, seed=5)
+    D = discretize(inst)
+    res = greedy(D, S=3)
+    itin = res.itinerary
+    v0, t0 = itin[0]
+    vl, tl = itin[-1]
+    homes = [(m.lat, m.lon) for m in inst.members]
+    first = (inst.venues[v0].lat, inst.venues[v0].lon)
+    # at 18:00 everyone who still has to travel is at home or on the way; at the first start all are there
+    assert member_positions(inst, D, itin, t0 * D.delta) == [first] * len(homes)
+    # during the last visit everyone is at the last venue
+    last = (inst.venues[vl].lat, inst.venues[vl].lon)
+    assert member_positions(inst, D, itin, tl * D.delta) == [last] * len(homes)
+    # long after the evening everyone is home
+    assert member_positions(inst, D, itin, 10_000) == homes
+    html = timeline_map(inst, D, itin).get_root().render()
+    assert "TimestampedGeoJson" in html or "timeDimension" in html

@@ -1,0 +1,50 @@
+\section{Method}\label{sec:method}
+
+The structure of the problem suggests a combination of methods rather than a single one. Its core is a small
+combinatorial choice (at most $S$ stops) coupled with time, travel and fairness; an exact MILP gives optimal plans
+and a proof of optimality on small and medium instances, its LP relaxation gives bounds and sensitivity information,
+and a local search handles instances where branch and bound becomes too slow.
+
+\subsection{Exact solution: branch and bound}
+The flow formulation of Section~\ref{sec:formulation} is built with PuLP and solved by the branch-and-bound solver
+CBC. Two design choices keep it tractable. First, weather, opening hours and arrival times are enforced by
+\emph{variable elimination} (admissible start slots), not by constraints, so infeasible combinations never enter the
+model. Second, consecutive stops are linked by time-indexed arcs with exact flow constraints instead of big-$M$
+constraints, which tightens the LP relaxation and therefore the bounds used for pruning
+(Section~\ref{sec:results}). A run is reported as optimal only if CBC closes the gap within the time limit.
+
+\subsection{LP relaxation: bounds and shadow prices}
+Relaxing $x_{svt}\in\{0,1\}$ to $[0,1]$ gives an LP whose optimum is an upper bound on the MILP optimum; the
+relative difference (LP gap) measures the strength of the formulation. The duals of the budget
+constraints~\eqref{c:budget} are shadow prices: by LP duality they give the rate at which the LP optimum grows
+when a budget $B_k$ is raised, as long as the optimal basis stays the same. For the integer problem the value
+function is a step function of $B_k$, so the dual is only an approximation; experiment E5 measures how good it is.
+
+\subsection{Greedy construction}
+As a fast baseline, greedy builds the itinerary stop by stop. In every step it evaluates every feasible extension,
+i.e.\ a new venue with each admissible start slot after the current arrival time, with the exact objective and
+appends the extension with the largest \emph{gain per used slot} (objective increase divided by the number of slots
+by which the evening becomes longer). It stops when no extension improves the objective or $S$ stops are reached.
+Scoring the raw gain instead tends to choose a long, attractive first visit late in the evening and leaves no room
+for further stops; on synthetic development instances the ratio rule reduced the mean gap from about 51\,\% to 23\,\%. Greedy needs
+$O(S\,|V|\,|T|)$ evaluations and never revises a choice.
+
+\subsection{Simulated annealing}
+\emph{Encoding.} A solution is a list of at most $S$ genes $(v,k)$: the venue and the index $k$ of its start slot
+among the admissible slots that are not earlier than the group's arrival from the previous stop. Decoding computes
+the actual start times from left to right with the time-dependent travel times, so every decoded itinerary satisfies
+the time constraints by construction; a gene whose index exceeds the remaining slots makes the solution infeasible.
+This avoids the big-$M$ coupling that makes the MILP hard: time feasibility is simulated exactly and cheaply.
+
+\emph{Moves.} In every iteration one random move is applied: \emph{add} a venue at a random position,
+\emph{remove} a stop, \emph{replace} a venue by an unused one, \emph{swap} two stops, or \emph{shift} a start index.
+Because the first stop's index spans the whole evening, 30\,\% of its shifts jump to a uniformly random start slot.
+Without these jumps SA missed optimal plans with a late first stop in 4 of 150 random small synthetic instances (5\,000 iterations).
+
+\emph{Acceptance.} A neighbour is evaluated with the same evaluator as all other methods. Infeasible neighbours
+(budget, repeated venue or category, no admissible slot) are rejected, so the current solution is always feasible.
+A worse neighbour with objective change $\Delta f<0$ is accepted with probability $\exp(\Delta f/T)$; the temperature
+falls geometrically from $T_0=2.0$ to $0.01$ over the iteration budget. SA starts from the greedy plan and returns
+the best plan seen. The evaluation of a neighbour costs $O(S\,|K|)$ and does not grow with $|V|$, which explains its nearly constant
+runtime in Section~\ref{sec:results}. SA gives no optimality guarantee; we therefore report how often it reaches the
+proven optimum.

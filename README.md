@@ -70,6 +70,8 @@ python -m experiments.e3_fairness      # one experiment; add --quick for a smoke
 | `e5_sensitivity` | LP shadow price of the budget vs the real MILP change | `e5_*.csv`, `e5_budget.pdf` |
 | `e6_group_types` | Harmonious / conflicting / random groups, |K| = 4, 8 | `e6_*.csv`, `e6_group_types.pdf` |
 | `e7_time_resolution` | Slot length 5/10/15/30 min | `e7_*.csv`, `e7_resolution.pdf` |
+| `example_plan` | Example plan on the map, clear vs. evening rain | `example_plan.csv`, `example_plan.pdf` |
+| `graphical_abstract` | Graphical abstract (problem, model, results) | `graphical_abstract.{pdf,png}` |
 
 Outputs go to `results/` (CSV) and `figures/` (PDF); hardware and versions in `results/environment.txt`.
 
