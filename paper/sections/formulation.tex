@@ -69,12 +69,15 @@ with $\mathrm{arr}(u,t,v)=t+\delta_u+d_{uv}(t+\delta_u)$. Constraints~\eqref{c:s
 exactly one arc, \eqref{c:time} lets a stop start only after the group has arrived, \eqref{c:last} identifies the
 last stop and \eqref{c:budget} is the budget. Arcs that cannot arrive before the last admissible slot are not
 created. For integer $x$, constraints \eqref{c:out}--\eqref{c:in} force $z$ to equal the product of the two binaries
-it links, and $\ell$ enters the objective only as a cost (this needs $\beta\le\alpha$), so every optimal solution
-sets it to its lower bound; neither needs to be integer.
+it links, and $\ell$ enters the objective only as a cost (through the return trip and the end of the evening in $I$,
+with nonnegative weights $\alpha$ and $\beta$), so every optimal solution sets it to its lower bound; neither needs
+to be integer.
 
 We call \eqref{c:out}--\eqref{c:last} the \emph{flow formulation}. The textbook alternative links stops by
 $z_{sutv}\ge x_{sut}+y_{s+1,v}-1$ and a big-$M$ time constraint
-$\tau_{s+1}\ge\tau_s+\sum_v\delta_v y_{sv}+\sum d_{uv}(t+\delta_u)z_{sutv}-M(1-a_{s+1})$. Both have the same integer
+$\tau_{s+1}\ge\tau_s+\sum_v\delta_v y_{sv}+\sum d_{uv}(t+\delta_u)z_{sutv}-M(1-a_{s+1})$. Here $z$ is only bounded
+from below; because shared travel enters $U_k$ with weight $-(\alpha-\beta)$ (it is subtracted from $I$), the
+requirement $\beta\le\alpha$ keeps it a cost, so $z$ still equals the product at the optimum. Both have the same integer
 solutions, but in a fractional solution the big-$M$ version can set $z=0$ and switch the time constraint off, so its
 LP relaxation is much weaker (Section~\ref{sec:results}).
 
