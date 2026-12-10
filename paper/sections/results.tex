@@ -10,11 +10,18 @@ quality and the members are synthetic.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{example_plan.pdf}
-\caption{Optimal plans for the same group and 30 candidate venues in Antalya under clear weather (left) and rain
-from 20:00 to 22:00 (right). Numbers give the order of the stops, triangles the members' homes, dashed lines the
-individual trips from and to home, red arrows the shared trips (drawn as straight lines).}
-\label{fig:example}
+\includegraphics[width=0.85\textwidth]{e2_runtime_vs_gap.pdf}
+\caption{E2: mean gap to the proven optimum versus runtime (left) and share of SA runs that reach the optimum versus
+the iteration budget (right); 10 instances per size, 5 SA seeds each.}
+\label{fig:e2}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{e3_pareto.pdf}
+\caption{E3: mean utility versus utility of the least happy member for $\lambda\in[0,1]$ (left, one line per
+instance) and both values averaged over instances (right).}
+\label{fig:e3}
 \end{figure*}
 
 \subsection{Scalability and formulation strength (E1)}
@@ -40,28 +47,19 @@ gives the search little guidance in large groups.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{e1_venues.pdf}
-\caption{E1: runtime (left, log scale) and gap to the best plan found (right) versus the number of candidate venues
-($|K|=4$, $S=3$, 5 seeds, mean and standard deviation). Crosses mark MILP runs stopped by the 300~s limit.}
-\label{fig:e1}
+\includegraphics[width=0.85\textwidth]{e4_context.pdf}
+\caption{E4: utility lost relative to clear weather without traffic (left) and outdoor stops in the optimal plan
+(right), 10 seeds.}
+\label{fig:e4}
 \end{figure*}
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\caption{Big-$M$ versus flow formulation (E1, mean over 5 seeds)}
-\label{tab:formulation}
-\begin{tabular}{rrrrr}
-\toprule
-& \multicolumn{2}{c}{MILP runtime [s]} & \multicolumn{2}{c}{LP gap [\%]}\\
-$|V|$ & big-$M$ & flow & big-$M$ & flow\\
-\midrule
-10 & 8.2 & 0.6 & 84.6 & 22.1\\
-15 & 24.1 & 0.7 & 66.6 & 9.8\\
-20 & 45.9 & 1.1 & 61.9 & 8.3\\
-30 & 190.4 & 2.1 & 62.4 & 11.5\\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=0.85\textwidth]{e5_budget.pdf}
+\caption{E5: MILP optimum and LP bound versus the budget of the poorest member for one instance (left); predicted
+(dual $\times$ 50~TL) versus actual change for all steps (right).}
+\label{fig:e5}
+\end{figure*}
 
 \subsection{Quality of the heuristics (E2)}
 Fig.~\ref{fig:e2} relates runtime and quality. Greedy is fastest (a few milliseconds) but 30--41\,\% below the
@@ -72,14 +70,6 @@ most 0.5\,\%; with 50\,000 iterations the hit rate rises to 96--100\,\%. With on
 9--13\,\%. The LP bound is 7--9\,\% above the optimum, so it certifies MILP solutions well but would be a loose
 certificate for heuristic solutions.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{e2_runtime_vs_gap.pdf}
-\caption{E2: mean gap to the proven optimum versus runtime (left) and share of SA runs that reach the optimum versus
-the iteration budget (right); 10 instances per size, 5 SA seeds each.}
-\label{fig:e2}
-\end{figure*}
-
 \subsection{Price of fairness (E3)}
 Sweeping $\lambda$ from 0 (least misery) to 1 (average utility) traces the trade-off in Fig.~\ref{fig:e3}. For
 conflicting groups, optimizing for the least happy member ($\lambda=0$) instead of the average ($\lambda=1$) costs on
@@ -89,14 +79,6 @@ for conflicting groups the purely utilitarian plan lowers the utility of the lea
 and by up to 40\,\% in one instance. In 3 of 10 conflicting and 5 of 10 harmonious instances the same plan is optimal for every
 $\lambda$. A small weight on fairness is therefore almost free and protects the unhappiest member.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{e3_pareto.pdf}
-\caption{E3: mean utility versus utility of the least happy member for $\lambda\in[0,1]$ (left, one line per
-instance) and both values averaged over instances (right).}
-\label{fig:e3}
-\end{figure*}
-
 \subsection{Effect of weather and traffic (E4)}
 Context changes the plans substantially (Fig.~\ref{fig:e4}). Relative to clear weather without traffic, rush-hour traffic alone costs 3\,\% of the objective, evening rain
 alone 4\,\% and both together 9\,\%. Rain leaves fewer outdoor stops, placed in the dry hours. A storm or rain all evening removes every
@@ -105,42 +87,6 @@ the six available categories removes many good combinations.
 Ignoring the context is not an option: the plan that is optimal for clear weather and free-flowing traffic is still
 feasible in only 30\,\% of the instances under rush-hour traffic, 20--40\,\% under evening rain and never under storm
 or all-day rain. Context-aware planning is therefore needed for feasibility, not only for quality.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{e4_context.pdf}
-\caption{E4: utility lost relative to clear weather without traffic (left) and outdoor stops in the optimal plan
-(right), 10 seeds.}
-\label{fig:e4}
-\end{figure*}
-
-\subsection{Sensitivity of the budget (E5)}
-Raising the budget of the poorest member in steps of 50~TL, the LP dual of the budget constraint predicts the change
-of the LP optimum with a small mean absolute error of 0.04 (Fig.~\ref{fig:e5}); it is exact between breakpoints of the LP value
-function, and the remaining error comes from 50~TL steps that cross a breakpoint. For the integer problem the prediction is poor: in 58\,\% of the steps with a positive dual
-the MILP optimum does not change at all, and in 28\,\% it grows by more than predicted, typically when a larger budget
-suddenly makes a more expensive venue affordable. Shadow prices of the relaxation are thus a useful indication of
-\emph{which} constraint limits the group, but not a reliable estimate of \emph{how much} the plan improves.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{e5_budget.pdf}
-\caption{E5: MILP optimum and LP bound versus the budget of the poorest member for one instance (left); predicted
-(dual $\times$ 50~TL) versus actual change for all steps (right).}
-\label{fig:e5}
-\end{figure*}
-
-\subsection{Group types and time resolution (E6, E7)}
-The conclusions hold for all group types. Harmonious groups reach the highest utility; random and conflicting groups
-lose more as the group grows from 4 to 8 members. SA reaches the optimum in all harmonious instances and in 90--100\,\%
-of the conflicting and random ones; its mean gap is at most 0.4\,\% except for random groups of 8 members
-(2.7\,\%). Greedy stays 26--44\,\% behind.
-
-Finer time slots give slightly better plans at a much higher cost (Table~\ref{tab:resolution}). Re-scored at 5-min resolution, the optimal plan
-for $\Delta=5$~min is 1.1\,\% better than for $\Delta=15$~min and 3.5\,\% better than for $\Delta=30$~min, but the
-model has three times as many binaries and the MILP needs 24~s instead of 2~s. Every plan computed at a coarse
-resolution remained feasible at 5-min resolution, mainly because coarse slots round travel times up. $\Delta=15$~min is a
-reasonable compromise.
 
 \begin{table}[t]
 \centering
@@ -157,6 +103,26 @@ $\Delta$ [min] & $|T|$ & binaries & runtime [s] & objective at 5 min\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Sensitivity of the budget (E5)}
+Raising the budget of the poorest member in steps of 50~TL, the LP dual of the budget constraint predicts the change
+of the LP optimum with a small mean absolute error of 0.04 (Fig.~\ref{fig:e5}); it is exact between breakpoints of the LP value
+function, and the remaining error comes from 50~TL steps that cross a breakpoint. For the integer problem the prediction is poor: in 58\,\% of the steps with a positive dual
+the MILP optimum does not change at all, and in 28\,\% it grows by more than predicted, typically when a larger budget
+suddenly makes a more expensive venue affordable. Shadow prices of the relaxation are thus a useful indication of
+\emph{which} constraint limits the group, but not a reliable estimate of \emph{how much} the plan improves.
+
+\subsection{Group types and time resolution (E6, E7)}
+The conclusions hold for all group types. Harmonious groups reach the highest utility; random and conflicting groups
+lose more as the group grows from 4 to 8 members. SA reaches the optimum in all harmonious instances and in 90--100\,\%
+of the conflicting and random ones; its mean gap is at most 0.4\,\% except for random groups of 8 members
+(2.7\,\%). Greedy stays 26--44\,\% behind.
+
+Finer time slots give slightly better plans at a much higher cost (Table~\ref{tab:resolution}). Re-scored at 5-min resolution, the optimal plan
+for $\Delta=5$~min is 1.1\,\% better than for $\Delta=15$~min and 3.5\,\% better than for $\Delta=30$~min, but the
+model has three times as many binaries and the MILP needs 24~s instead of 2~s. Every plan computed at a coarse
+resolution remained feasible at 5-min resolution, mainly because coarse slots round travel times up. $\Delta=15$~min is a
+reasonable compromise.
 
 \subsection{Reliability of the results}
 All objective values were recomputed by one evaluator that also checks every constraint, and the MILP was validated

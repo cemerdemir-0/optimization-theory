@@ -26,6 +26,31 @@ until 21:00 and 1.0 afterwards (\emph{rush hour}), or constant 1.0 (\emph{none})
 1.2. Each instance samples $|V|$ venues
 from the pool (every category at least once) and generates the group from a seed.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{e1_venues.pdf}
+\caption{E1: runtime (left, log scale) and gap to the best plan found (right) versus the number of candidate venues
+($|K|=4$, $S=3$, 5 seeds, mean and standard deviation). Crosses mark MILP runs stopped by the 300~s limit.}
+\label{fig:e1}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Big-$M$ versus flow formulation (E1, mean over 5 seeds)}
+\label{tab:formulation}
+\begin{tabular}{rrrrr}
+\toprule
+& \multicolumn{2}{c}{MILP runtime [s]} & \multicolumn{2}{c}{LP gap [\%]}\\
+$|V|$ & big-$M$ & flow & big-$M$ & flow\\
+\midrule
+10 & 8.2 & 0.6 & 84.6 & 22.1\\
+15 & 24.1 & 0.7 & 66.6 & 9.8\\
+20 & 45.9 & 1.1 & 61.9 & 8.3\\
+30 & 190.4 & 2.1 & 62.4 & 11.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Parameters}
 Unless stated otherwise: $|V|=30$, $|K|=4$, $S=3$, conflicting group, evening rain, rush hour, $\Delta=15$~min,
 $\alpha=0.5$ and $\beta=0.25$ utility per slot, $\lambda=0.5$. Simulated annealing runs 20\,000 iterations with

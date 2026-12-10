@@ -8,6 +8,15 @@ is best on average may leave one member unhappy, and a plan made without looking
 impossible to carry out. Fig.~\ref{fig:example} shows an example: when rain is forecast for 20:00--22:00, the
 optimal plan for a group in Antalya moves its park visit before the rain.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{example_plan.pdf}
+\caption{Optimal plans for the same group and 30 candidate venues in Antalya under clear weather (left) and rain
+from 20:00 to 22:00 (right). Numbers give the order of the stops, triangles the members' homes, dashed lines the
+individual trips from and to home, red arrows the shared trips (drawn as straight lines).}
+\label{fig:example}
+\end{figure*}
+
 In this paper we treat the problem as an optimization problem. We formulate context-aware group itinerary planning
 as a time-indexed mixed-integer linear program (MILP) that selects up to $S$ venues, their order and their start
 times. The objective combines the average utility of the members with the utility of the least happy member, so that
