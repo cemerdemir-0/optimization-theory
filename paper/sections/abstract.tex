@@ -9,7 +9,7 @@ solve the model by branch and bound, use its LP relaxation for bounds and shadow
 annealing heuristic whose encoding keeps every solution time-feasible. On 861
 real venues in Antalya with shortest-path travel times on the OpenStreetMap road network, the flow
 formulation is up to 90 times faster than the big-$M$ formulation and proves optimality for up to 100 candidate
-venues within about 40~s. For 150--200 venues branch and bound reaches its time limit, while simulated annealing
+venues within about 40~s. For 150--200 venues branch and bound often reaches its time limit, while simulated annealing
 finds equal or better plans in under 0.5~s; where the optimum is known, it reaches it in 80--100\,\% of the runs
 depending on the setting. In conflicting groups, protecting the least happy member costs only 2.4\,\% of the mean utility; plans that ignore weather
 and traffic are mostly infeasible, and LP shadow prices predict the integer optimum poorly.
