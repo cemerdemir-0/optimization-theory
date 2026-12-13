@@ -26,7 +26,7 @@ i.e.\ a new venue with each admissible start slot after the current arrival time
 appends the extension with the largest \emph{gain per used slot} (objective increase divided by the number of slots
 by which the evening becomes longer). It stops when no extension improves the objective or $S$ stops are reached.
 Scoring the raw gain instead tends to choose a long, attractive first visit late in the evening and leaves no room
-for further stops; on synthetic development instances the ratio rule reduced the mean gap from about 51\,\% to 23\,\%. Greedy needs
+for further stops; dividing by the used slots avoids this. Greedy needs
 $O(S\,|V|\,|T|)$ evaluations and never revises a choice.
 
 \subsection{Simulated annealing}
@@ -39,7 +39,7 @@ This avoids the big-$M$ coupling that makes the MILP hard: time feasibility is s
 \emph{Moves.} In every iteration one random move is applied: \emph{add} a venue at a random position,
 \emph{remove} a stop, \emph{replace} a venue by an unused one, \emph{swap} two stops, or \emph{shift} a start index.
 Because the first stop's index spans the whole evening, 30\,\% of its shifts jump to a uniformly random start slot.
-Without these jumps SA missed optimal plans with a late first stop in 4 of 150 random small synthetic instances (5\,000 iterations).
+These jumps make plans with a late first stop reachable, which small shifts alone would approach only slowly.
 
 \emph{Acceptance.} A neighbour is evaluated with the same evaluator as all other methods. Infeasible neighbours
 (budget, repeated venue or category, no admissible slot) are rejected, so the current solution is always feasible.

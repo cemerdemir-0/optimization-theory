@@ -10,7 +10,12 @@ Görev bitince kutucuğu işaretleyin (`[x]`) ve bu dosyayı da commit'leyin.
 
 **Kişiler:** **A** = Cem · **B** = Nisa. Atamalar öneridir, ihtiyaca göre değiştirin.
 
-> **Son durum (8 Aralık gece):** Faz 1–4 bitti; paper taslağı, graphical abstract ve demo notebook hazır.
+> **Son durum (13 Aralık, teslim günü):** Faz 1–4 bitti, PR #1 ve paper `main`'de. Son düzeltmeler yapıldı: abstract
+> kısaltıldı, scripti olmayan iki geliştirme sayısı Sec. IV'ten çıkarıldı, Fig. 1 etiketleri düzeltildi
+> (`python -m experiments.example_plan --plot` commit'li planı yeniden çizer; yeniden çözmek eşit puanlı başka
+> plan verebilir). **Sıradaki:** ikisi de paper'ı okur, teslim (paper PDF + repo + graphical abstract), sonra sunum.
+>
+> **Önceki durum (8 Aralık gece):** Faz 1–4 bitti; paper taslağı, graphical abstract ve demo notebook hazır.
 > Kod + deneyler: PR #1 (`exp/experiments` → `main`, Cem'in incelemesini bekliyor). Lokal (henüz push yok):
 > `paper/draft` branch'i: **paper tam taslak** (`paper/main.tex`, 9 sayfa, 13 doğrulanmış kaynak, sayılar 3 kez
 > CSV'lerle kontrol edildi), örnek plan figürü, **graphical abstract** (`figures/graphical_abstract.*`),

@@ -25,8 +25,8 @@ def main() -> None:
     for name in EXPERIMENTS:
         print(f"=== {name}", flush=True)
         module = importlib.import_module(f"experiments.{name}")
-        if name in ("example_plan", "graphical_abstract") and args.plot:
-            sys.argv = [name]  # solves two small MILPs (seconds), no --plot mode
+        if name == "graphical_abstract" and args.plot:
+            sys.argv = [name]  # solves small MILPs (seconds), no --plot mode
         else:
             sys.argv = [name] + (["--plot"] if args.plot else [])
         module.main()
